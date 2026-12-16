@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="bn"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>NexHub Admin</title>
+<style>
+*{box-sizing:border-box}body{font-family:sans-serif;margin:0 auto;max-width:640px;padding:16px;background:#f8fafc;color:#0f172a}
+input,select,textarea,button{font:inherit;width:100%;padding:12px;margin:5px 0;border:1px solid #cbd5e1;border-radius:12px;background:#fff}
+button{background:#0284c7;color:#fff;border:0}
+.card{background:#fff;border:1px solid #e2e8f0;border-radius:16px;padding:14px;margin:10px 0}
+.row{display:flex;gap:8px}.red{background:#e11d48}
+.chk{display:flex;gap:8px;align-items:center}.chk input{width:auto}
+[hidden]{display:none!important}
+</style></head><body>
+<h2>NexHub Admin</h2>
+<div id="login"><input id="em" type="email" placeholder="ইমেইল"><input id="pw" type="password" placeholder="পাসওয়ার্ড"><button id="in">লগইন</button></div>
+<div id="app" hidden>
+  <div class="row"><button id="tO">অর্ডার</button><button id="tP">প্রোডাক্ট</button><button id="out" class="red">লগআউট</button></div>
+  <div id="orders"></div>
+  <div id="prods" hidden>
+    <div class="card">
+      <input id="name" placeholder="প্রোডাক্টের নাম">
+      <div class="row"><input id="price" type="number" placeholder="দাম"><input id="old" type="number" placeholder="আগের দাম"></div>
+      <select id="cat"><option value="watch">গ্যাজেট</option><option value="powerbank">পাওয়ার ব্যাংক</option><option value="gaming">গেমিং</option><option value="winter">শীতের আইটেম</option><option value="cooler">মোবাইল কুলার</option></select>
+      <textarea id="desc" rows="4" placeholder="বিবরণ"></textarea>
+      <label>ছবি<input id="file" type="file" accept="image/*"></label>
+      <input id="img" placeholder="অথবা ছবির লিংক">
+      <b>সাজেস্ট প্রোডাক্ট বাছুন</b><div id="rel"></div>
+      <button id="save">সেভ করুন</button><button id="clear">নতুন প্রোডাক্ট</button>
+    </div>
+    <button id="imp" hidden>আগের ৮টি প্রোডাক্ট আনুন</button>
+    <div id="list"></div>
+  </div>
+</div>
+<script type="module">
+import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import {getAuth,signInWithEmailAndPassword,onAuthStateChanged,signOut} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import {getFirestore,collection,doc,setDoc,updateDoc,deleteDoc,getDocs} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+const app=initializeApp({apiKey:"AIzaSyDw62f6c92Qqm59mtpDUAliIN9GQFQYUwU",authDomain:"nexhub-60153.firebaseapp.com",projectId:"nexhub-60153",appId:"1:667955257606:web:3eb6298e712a5d28747e87"});
+const auth=getAuth(app),db=getFirestore(app),$=i=>document.getElementById(i);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";");
+let P=[],edit=null;
+const run=f=>async e=>{try{await f(e)}catch(x){alert("সমস্যা: "+(x.code||x.message))}};
+
+$("in").onclick=run(()=>signInWithEmailAndPassword(auth,$("em").value.trim(),$("pw").value));
+$("out").onclick=()=>signOut(auth);
+onAuthStateChanged(auth,run(async u=>{$("login").hidden=!!u;$("app").hidden=!u;if(u){await orders();await products()}}));
+const tab=o=>{$("orders").hidden=!o;$("prods").hidden=o};
+$("tO").onclick=run(async()=>{tab(true);await orders()});
+$("tP").onclick=()=>tab(false);
+
+const ST={pending:"অপেক্ষমাণ",confirmed:"নিশ্চিত",shipped:"কুরিয়ারে",delivered:"ডেলিভারি সম্পন্ন",cancelled:"বাতিল"};
+async function orders(){
+  const s=await getDocs(collection(db,"orders"));
+  const a=s.docs.map(d=>({key:d.id,...d.data()})).sort((x,y)=>(y.createdAt?.seconds||0)-(x.createdAt?.seconds||0));
+  $("orders").innerHTML=a.map(o=>`<div class="card"><b>${esc(o.orderNo)}</b> ৳${esc(o.total)}<br>${esc(o.name)}, <a href="tel:${esc(o.phone)}">${esc(o.phone)}</a><br>${esc(o.address)}<br>${(o.items||[]).map(i=>esc(i.name)+" × "+esc(i.qty)).join("<br>")}<br>প্রোমো: ${esc(o.promo||"নেই")}
+  <select data-k="${esc(o.key)}">${Object.entries(ST).map(([k,v])=>`<option value="${k}" ${k===o.status?"selected":""}>${v}</option>`).join("")}</select></div>`).join("")||"<p>এখনো কোনো অর্ডার নেই।</p>";
+}
+$("orders").onchange=run(e=>updateDoc(doc(db,"orders",e.target.dataset.k),{status:e.target.value}));
+
+async function products(){
+  P=(await getDocs(collection(db,"products"))).docs.map(d=>({...d.data(),key:d.id}));
+  $("imp").hidden=P.length>0;
+  $("list").innerHTML=P.map(p=>`<div class="card">${esc(p.name)} <b>৳${esc(p.price)}</b><div class="row"><button data-e="${p.key}">এডিট</button><button class="red" data-d="${p.key}">ডিলিট</button></div></div>`).join("");
+  form(edit&&P.find(p=>p.key===edit.key));
+}
+function form(p){
+  edit=p||null;
+  for(const k of["name","price","old","desc","img"])$(k).value=p?.[k]||"";
+  $("cat").value=p?.cat||"watch";$("file").value="";
+  $("rel").innerHTML=P.filter(x=>x.key!==p?.key).map(x=>`<label class="chk"><input type="checkbox" value="${x.id}" ${p?.related?.includes(x.id)?"checked":""}>${esc(x.name)}</label>`).join("");
+}
+$("clear").onclick=()=>form();
+$("file").onchange=run(async e=>{
+  const b=await createImageBitmap(e.target.files[0]),k=Math.min(1,800/Math.max(b.width,b.height));
+  const c=document.createElement("canvas");c.width=b.width*k;c.height=b.height*k;
+  c.getContext("2d").drawImage(b,0,0,c.width,c.height);
+  $("img").value=c.toDataURL("image/jpeg",.75);
+});
+$("save").onclick=run(async()=>{
+  const name=$("name").value.trim(),price=+$("price").value;
+  if(!name||!price)return alert("নাম ও দাম দিন");
+  const id=edit?.id||Date.now(),cat=$("cat").value;
+  await setDoc(doc(db,"products",edit?.key||String(id)),{id,name,price,old:+$("old").value,cat,desc:$("desc").value,img:$("img").value,stock:edit?.stock||"in",tags:cat==="gaming"?["gaming"]:(edit?.cat===cat?edit.tags||[]:[]),related:[...document.querySelectorAll("#rel :checked")].map(x=>+x.value)});
+  alert("সেভ হয়েছে");form();await products();
+});
+$("list").onclick=run(async e=>{
+  const {e:ed,d}=e.target.dataset;
+  if(ed){form(P.find(p=>p.key===ed));scrollTo(0,0)}
+  if(d&&confirm("ডিলিট করবেন?")){await deleteDoc(doc(db,"products",d));await products()}
+});
+$("imp").onclick=run(async()=>{
+  const D=[["Black Paisley Hoodie & Dropsoulder Combo","winter",1200],["VEN-DENS VD-PB030 10000mAh Wireless Power Bank with Magsafe","powerbank",1900],["X9 Handhold Game Console black hawk","watch",4500,0,1],["Hoco GA6 Glacier Mobile Cooler","cooler",1500,2000],["J36 Ultra Retro Handheld Game Console (100% Original)","watch",5500,0,1],["P6 Retro Game Console with 620 Classic Games & TV Support","watch",2500,0,1],["10M ARGB Neon Rope Light — App & Remote Control (original)","watch",2950],["Ven-Dens 50000mAh VD-PB063 22.5W Fast Charging Power Bank","powerbank",2600,3200]];
+  for(const[i,[name,cat,price,old=0,g]]of D.entries())await setDoc(doc(db,"products",String(i+1)),{id:i+1,name,cat,price,old,stock:"in",tags:g?["gaming"]:[],img:"",desc:"",related:[]});
+  await products();
+});
+</script></body></html>
