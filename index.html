@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-< lang="bn">
+<html lang="bn">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -663,21 +663,20 @@ setLang(lang);
 </script>
 
 <!-- =====================================================
-     FIREBASE (Firestore) — config বসালেই চালু হবে
+     FIREBASE (Firestore)
 ===================================================== -->
 <script type="module">
 import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import {getFirestore,collection,addDoc,getDocs,query,where,limit,orderBy,serverTimestamp}
   from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
-/* Firebase Console → Project settings → Your apps → Web app থেকে কপি করে বসান */
 const firebaseConfig = {
-  apiKey:"YOUR_API_KEY",
-  authDomain:"YOUR_PROJECT.firebaseapp.com",
-  projectId:"YOUR_PROJECT_ID",
-  storageBucket:"YOUR_PROJECT.appspot.com",
-  messagingSenderId:"YOUR_SENDER_ID",
-  appId:"YOUR_APP_ID"
+  apiKey:"AIzaSyDw62f6c92Qqm59mtpDUAliIN9GQFQYUwU",
+  authDomain:"nexhub-60153.firebaseapp.com",
+  projectId:"nexhub-60153",
+  storageBucket:"nexhub-60153.firebasestorage.app",
+  messagingSenderId:"667955257606",
+  appId:"1:667955257606:web:3eb6298e712a5d28747e87"
 };
 
 if(firebaseConfig.apiKey!=="YOUR_API_KEY"){
@@ -691,15 +690,15 @@ if(firebaseConfig.apiKey!=="YOUR_API_KEY"){
       return s.empty?null:s.docs[0].data();
     }
   };
-  /* পণ্য: collection "products" (ফিল্ড: id,name,cat,price,old,stock,tags[],img) — খালি থাকলে উপরের ডিফল্ট তালিকা দেখাবে */
+  /* পণ্য: collection "products" (ফিল্ড: id,name,cat,price,old,stock,tags[],img) — খালি থাকলে ডিফল্ট তালিকা দেখাবে */
   try{
     const s=await getDocs(collection(db,"products"));
     if(!s.empty) window.dispatchEvent(new CustomEvent("nx-products",{detail:s.docs.map((d,i)=>({id:i+1,tags:[],old:0,stock:"in",img:"",...d.data()}))}));
   }catch(e){console.warn("products load skipped",e)}
 }
 </script>
-</body>
-<!-- NexHub premium design: কোডের একদম শেষের </body> এর ঠিক উপরে পেস্ট করুন -->
+
+<!-- NexHub premium design -->
 <style>
 :root{--ivory:#f8fafc;--ink:#0f172a;--night:#0f172a;--stone:#e8edf3;--stone2:#dbe3ec;--mute:#64748b;--brass:#0284c7;--brass2:#38bdf8;--grad:linear-gradient(100deg,#0284c7,#4f35d8);--soft:0 8px 24px -14px rgba(15,23,42,.25)}
 html[lang="bn"]{--display:'Hind Siliguri',sans-serif}
@@ -774,3 +773,6 @@ if(LOGO) document.querySelectorAll(".mono").forEach(m=>m.innerHTML=`<img src="${
 openMore=()=>openModal("contact");
 if(location.hash==="#admin") openDrawer("admin");
 </script>
+
+</body>
+      </html>
