@@ -823,6 +823,10 @@ try{
     if(S.notice)I18N.bn.n1=I18N.en.n1=esc(S.notice);
     if(S.policy?.length)document.querySelector(".polist").innerHTML=S.policy.map(t=>`<li>${esc(t)}</li>`).join("");
     if(S.banner){const h=$("home");h.classList.add("has-banner");h.innerHTML=`<img src="${esc(S.banner)}" alt="NexHub offer">`}
+    
+if(S.logo)document.querySelectorAll(".mono").forEach(m=>m.innerHTML=`<img src="${esc(S.logo)}" alt="" style="width:100%;height:100%;object-fit:cover;border-radius:14px">`);
+for(const l of["bn","en"])Object.assign(I18N[l],{s_processing:"প্রসেসিং",s_ready:"শিপমেন্টের জন্য প্রস্তুত",s_returned:"রিটার্ন হয়েছে"});
+const base=orderTotal;
     const base=orderTotal;
     window.orderTotal=()=>{
       const t=base(),code=$("oPromo").value.trim().toLowerCase();
