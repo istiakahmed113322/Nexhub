@@ -1,0 +1,776 @@
+<!DOCTYPE html>
+< lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0e121b">
+<title>NexHub</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Hind+Siliguri:wght@400;500;600&family=Inter:wght@400;500;600&family=Noto+Serif+Bengali:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ivory:#faf9f6; --paper:#ffffff; --ink:#14161b; --night:#0e121b; --night2:#171c29;
+  --stone:#e6e2da; --stone2:#d6d1c6; --mute:#767268; --brass:#a8873f; --brass2:#caa95e;
+  --ok:#2f7d5b; --err:#a4332f;
+  --ds:1; /* display size multiplier */
+}
+html[lang="bn"]{--display:'Noto Serif Bengali',serif;--body:'Hind Siliguri',sans-serif;--ds:1}
+html[lang="en"]{--display:'Cormorant Garamond',serif;--body:'Inter',sans-serif;--ds:1.16}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{font-family:var(--body);background:var(--ivory);color:var(--ink);line-height:1.55;padding-bottom:calc(76px + env(safe-area-inset-bottom));-webkit-font-smoothing:antialiased}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+input,textarea{font:inherit;color:inherit}
+a{color:inherit}
+svg{width:1em;height:1em;stroke:currentColor;fill:none;stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.wrap{max-width:1160px;margin:0 auto;padding:0 18px}
+.disp{font-family:var(--display)}
+:focus-visible{outline:2px solid var(--brass);outline-offset:3px}
+
+/* ---------- announcement ---------- */
+.notice{background:var(--night);color:#d9d3c4;font-size:13px;letter-spacing:.02em;overflow:hidden;white-space:nowrap}
+.notice-track{display:inline-flex;gap:70px;padding:9px 0;animation:slide 34s linear infinite}
+.notice b{color:var(--brass2);font-weight:600}
+@keyframes slide{to{transform:translateX(-50%)}}
+
+/* ---------- header ---------- */
+.top{position:sticky;top:0;z-index:40;background:rgba(250,249,246,.94);backdrop-filter:blur(14px);border-bottom:1px solid var(--stone);padding-top:env(safe-area-inset-top)}
+.bar{display:flex;align-items:center;gap:6px;height:64px}
+.brand{display:flex;align-items:center;gap:10px;margin-right:auto;text-decoration:none}
+.mono{width:36px;height:36px;border:1px solid var(--ink);display:grid;place-items:center;font:600 calc(15px*var(--ds)) var(--display);letter-spacing:.04em}
+.brand b{font:600 calc(23px*var(--ds)) var(--display);letter-spacing:.01em}
+.ibtn{position:relative;width:40px;height:40px;display:grid;place-items:center;font-size:22px;color:var(--ink)}
+.ibtn:active{opacity:.6}
+.badge{position:absolute;top:3px;right:1px;min-width:17px;height:17px;border-radius:9px;background:var(--ink);color:#fff;font:600 10px var(--body);display:grid;place-items:center;padding:0 4px}
+.badge[data-n="0"]{display:none}
+.lang{display:flex;align-items:center;border:1px solid var(--stone2);height:30px;margin-right:4px}
+.lang button{padding:0 9px;height:100%;font:600 11px var(--body);letter-spacing:.08em;color:var(--mute)}
+.lang button.on{background:var(--ink);color:#fff}
+.search{display:flex;align-items:center;gap:10px;border-bottom:1px solid var(--stone2);height:46px;margin-bottom:6px}
+.search svg{font-size:19px;color:var(--mute)}
+.search input{flex:1;border:0;outline:0;background:none;font-size:15px}
+.search input::placeholder{color:#9b968b}
+.search:focus-within{border-color:var(--ink)}
+
+.menu{position:absolute;right:18px;top:62px;width:262px;background:var(--paper);border:1px solid var(--stone);box-shadow:0 18px 40px -18px rgba(14,18,27,.35);display:none;z-index:60}
+.menu.open{display:block}
+.menu button{display:flex;align-items:center;gap:14px;width:100%;padding:14px 18px;font-size:15px;text-align:left;border-bottom:1px solid var(--stone)}
+.menu button:last-child{border-bottom:0}
+.menu button:hover{background:var(--ivory)}
+.menu svg{font-size:19px;color:var(--brass)}
+
+/* ---------- hero ---------- */
+.hero{margin:20px 0 0;background:var(--night);color:#f2eee4;position:relative;overflow:hidden;isolation:isolate}
+.hero::before{content:"";position:absolute;inset:0;z-index:-1;background:
+  radial-gradient(80% 90% at 100% 0%,rgba(202,169,94,.16),transparent 60%),
+  repeating-linear-gradient(90deg,transparent 0 59px,rgba(255,255,255,.035) 59px 60px)}
+.hero-in{padding:38px 22px 32px;border:1px solid rgba(202,169,94,.35);margin:10px}
+.hero small.k{color:var(--brass2);font-size:13px;letter-spacing:.06em}
+.hero h1{font:600 calc(36px*var(--ds))/1.2 var(--display);margin:14px 0 8px;letter-spacing:.005em}
+.hero .big{display:flex;align-items:baseline;gap:12px;margin:8px 0 6px}
+.hero .big b{font:600 calc(74px*var(--ds))/1 var(--display);color:var(--brass2);letter-spacing:-.01em}
+.hero .big span{font:500 calc(26px*var(--ds)) var(--display)}
+.hero p{color:#bdb8ab;font-size:15px;max-width:440px}
+.ticket{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-top:24px;border:1px dashed rgba(202,169,94,.7);padding:12px 14px}
+.ticket span{font-size:13px;color:#cfc9ba}
+.ticket b{font:600 calc(22px*var(--ds)) var(--display);letter-spacing:.12em;color:#fff}
+.ticket button{margin-left:auto;border:1px solid var(--brass2);color:var(--brass2);padding:6px 16px;font-size:13px;letter-spacing:.04em}
+.until{position:absolute;right:22px;top:26px;text-align:center;border:1px solid var(--brass2);width:78px;height:78px;border-radius:50%;display:grid;place-content:center;color:var(--brass2);font-size:11px;line-height:1.2}
+.until b{font:600 calc(26px*var(--ds)) var(--display);color:#fff;display:block}
+.cta{display:inline-flex;align-items:center;justify-content:center;height:50px;padding:0 30px;margin-top:22px;background:var(--brass2);color:var(--night);font-weight:600;font-size:15px;letter-spacing:.03em}
+.cta:active{opacity:.85}
+
+/* ---------- categories ---------- */
+.tabs{display:flex;gap:28px;overflow-x:auto;margin:30px -18px 0;padding:0 18px;border-bottom:1px solid var(--stone);scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tab{padding:0 0 14px;white-space:nowrap;font-size:15px;color:var(--mute);border-bottom:2px solid transparent;margin-bottom:-1px}
+.tab.on{color:var(--ink);border-color:var(--brass);font-weight:600}
+
+/* ---------- products ---------- */
+.head{display:flex;align-items:baseline;gap:12px;margin:30px 0 20px}
+.head h2{font:600 calc(27px*var(--ds)) var(--display)}
+.head span{color:var(--mute);font-size:14px}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:26px 14px}
+@media(min-width:760px){.grid{grid-template-columns:repeat(3,1fr);gap:36px 22px}}
+@media(min-width:1000px){.grid{grid-template-columns:repeat(4,1fr)}}
+.card{display:flex;flex-direction:column}
+.thumb{position:relative;aspect-ratio:4/5;display:grid;place-items:center;overflow:hidden}
+.thumb .nh{font:600 calc(58px*var(--ds)) var(--display);color:rgba(20,22,27,.09);letter-spacing:.05em}
+.thumb img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.stock{position:absolute;left:10px;top:10px;display:flex;align-items:center;gap:6px;background:rgba(255,255,255,.92);padding:3px 9px;font-size:11.5px;letter-spacing:.02em}
+.stock i{width:6px;height:6px;border-radius:50%;background:var(--ok)}
+.stock.low i{background:var(--brass)}
+.tag{position:absolute;right:0;top:10px;background:var(--ink);color:#fff;font-size:11.5px;padding:3px 10px;letter-spacing:.03em}
+.info{padding-top:13px;display:flex;flex-direction:column;flex:1}
+.cat{font-size:12px;color:var(--mute);letter-spacing:.03em}
+.name{font-size:14.5px;font-weight:500;line-height:1.4;margin:4px 0 8px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:40px}
+.price{display:flex;align-items:baseline;gap:9px;margin-bottom:12px}
+.price b{font:600 calc(21px*var(--ds)) var(--display)}
+.price s{font-size:13px;color:#a29d92}
+.acts{display:flex;gap:8px;margin-top:auto}
+.acts .mini{width:44px;height:44px;border:1px solid var(--stone2);display:grid;place-items:center;font-size:20px;flex:none;transition:.2s}
+.acts .mini:hover{border-color:var(--ink)}
+.acts .mini:active{background:var(--ink);color:#fff}
+.acts .ord{flex:1;height:44px;background:var(--ink);color:#fff;font-size:14px;font-weight:500;letter-spacing:.02em;white-space:nowrap;padding:0 6px}
+.acts .ord:active{background:#000}
+.empty{grid-column:1/-1;text-align:center;color:var(--mute);padding:60px 0}
+
+/* ---------- assurance ---------- */
+.assure{display:grid;grid-template-columns:repeat(2,1fr);margin-top:50px;border-top:1px solid var(--stone);border-bottom:1px solid var(--stone)}
+@media(min-width:760px){.assure{grid-template-columns:repeat(4,1fr)}}
+.assure div{padding:22px 14px;display:flex;gap:13px;align-items:flex-start;border-right:1px solid var(--stone)}
+.assure div:nth-child(2n){border-right:0}
+@media(min-width:760px){.assure div:nth-child(2n){border-right:1px solid var(--stone)}.assure div:last-child{border-right:0}}
+.assure svg{font-size:26px;color:var(--brass);margin-top:2px}
+.assure b{display:block;font-size:14.5px;font-weight:600}
+.assure small{color:var(--mute);font-size:12.5px;line-height:1.4;display:block}
+
+/* ---------- footer ---------- */
+footer{background:var(--night);color:#b9b4a6;margin-top:56px;padding:46px 0 24px}
+.fgrid{display:grid;gap:34px}
+@media(min-width:800px){.fgrid{grid-template-columns:1.4fr 1fr 1fr}}
+footer .brand b{color:#fff}
+footer .mono{border-color:#fff;color:#fff}
+footer p{font-size:14.5px;line-height:1.8;margin-top:16px;max-width:420px}
+footer h3{font:600 calc(21px*var(--ds)) var(--display);color:#fff;margin-bottom:14px;padding-bottom:12px;border-bottom:1px solid rgba(202,169,94,.35)}
+.fr{display:flex;gap:12px;font-size:14.5px;margin:11px 0}
+.fr svg{font-size:19px;color:var(--brass2);margin-top:3px}
+.fr a{text-decoration:none;color:#fff}
+.social{display:flex;gap:10px;margin-top:20px}
+.social a{width:42px;height:42px;border:1px solid rgba(255,255,255,.2);display:grid;place-items:center;font-size:19px;color:#fff;transition:.2s}
+.social a:hover{border-color:var(--brass2);color:var(--brass2)}
+.plink{display:inline-flex;align-items:center;gap:10px;margin-top:16px;border:1px solid var(--brass2);color:var(--brass2);padding:12px 20px;font-size:14px;letter-spacing:.02em}
+.copy{margin-top:38px;padding-top:22px;border-top:1px solid rgba(255,255,255,.1);text-align:center;font-size:13px;display:grid;gap:10px;justify-items:center}
+.copy .safe{display:flex;gap:8px;align-items:center;color:var(--brass2)}
+.dev{display:inline-flex;gap:8px;align-items:center;border:1px solid rgba(255,255,255,.22);color:#fff;text-decoration:none;padding:10px 18px;font-size:13px}
+
+/* ---------- help + nav ---------- */
+.help{position:fixed;right:16px;bottom:calc(88px + env(safe-area-inset-bottom));z-index:45;display:flex;align-items:center;gap:9px;height:48px;padding:0 20px;background:var(--night);color:#fff;border:1px solid var(--brass2);font-size:14.5px;font-weight:500;box-shadow:0 12px 28px -12px rgba(14,18,27,.6)}
+.help svg{font-size:20px;color:var(--brass2)}
+.nav{position:fixed;left:0;right:0;bottom:0;z-index:50;background:rgba(255,255,255,.96);backdrop-filter:blur(14px);border-top:1px solid var(--stone);display:flex;justify-content:space-around;padding:8px 4px calc(8px + env(safe-area-inset-bottom))}
+.nav button{position:relative;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:11.5px;color:#6c685f;min-width:62px;padding:4px 0}
+.nav svg{font-size:23px}
+.nav button.on{color:var(--ink);font-weight:600}
+.nav button.on::before{content:"";position:absolute;top:-9px;width:22px;height:2px;background:var(--brass)}
+.nav .badge{top:-2px;right:12px}
+
+/* ---------- overlays ---------- */
+.scrim{position:fixed;inset:0;background:rgba(14,18,27,.55);z-index:80;opacity:0;pointer-events:none;transition:.25s}
+.scrim.show{opacity:1;pointer-events:auto}
+.drawer{position:fixed;top:0;bottom:0;right:0;width:min(420px,92vw);background:var(--paper);z-index:90;transform:translateX(100%);transition:.32s cubic-bezier(.2,.8,.2,1);display:flex;flex-direction:column}
+.drawer.left{right:auto;left:0;transform:translateX(-100%);background:var(--night);color:#e9e5d9;width:min(330px,86vw)}
+.drawer.open{transform:none}
+.dh{display:flex;align-items:center;gap:12px;padding:calc(20px + env(safe-area-inset-top)) 22px 18px;border-bottom:1px solid var(--stone);font:600 calc(23px*var(--ds)) var(--display)}
+.drawer.left .dh{border-color:rgba(255,255,255,.12);color:#fff}
+.dh svg{font-size:22px;color:var(--brass)}
+.dh .x{margin-left:auto;font-size:24px;color:var(--mute)}
+.db{flex:1;overflow-y:auto;padding:8px 22px}
+.df{padding:18px 22px calc(18px + env(safe-area-inset-bottom));border-top:1px solid var(--stone)}
+.cart-empty{height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:12px}
+.cart-empty .ring{width:92px;height:92px;border:1px solid var(--stone2);border-radius:50%;display:grid;place-items:center;font-size:36px;color:var(--brass)}
+.cart-empty h3{font:600 calc(23px*var(--ds)) var(--display)}
+.cart-empty p{color:var(--mute);font-size:14.5px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:9px;height:50px;padding:0 28px;font-weight:500;font-size:15px;letter-spacing:.02em;white-space:nowrap}
+.btn.dark{background:var(--ink);color:#fff}
+.btn.line{border:1px solid var(--ink)}
+.btn.gold{background:var(--brass2);color:var(--night)}
+.btn.block{width:100%}
+.ln{display:flex;gap:14px;padding:16px 0;border-bottom:1px solid var(--stone)}
+.ln .t{width:68px;height:84px;display:grid;place-items:center;flex:none;position:relative;overflow:hidden}
+.ln .t img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.ln .t span{font:600 22px var(--display);color:rgba(20,22,27,.12)}
+.ln .m{flex:1;min-width:0;font-size:14px}
+.ln .m b{display:block;font-weight:500;line-height:1.35;margin-bottom:4px}
+.qty{display:inline-flex;align-items:center;border:1px solid var(--stone2);margin-top:10px}
+.qty button{width:30px;height:30px;font-size:16px}
+.qty span{min-width:28px;text-align:center;font-size:14px}
+.sum{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:14px;font-size:15px}
+.sum b{font:600 calc(24px*var(--ds)) var(--display)}
+
+.aitem{display:flex;align-items:center;gap:16px;width:100%;padding:15px 14px;font-size:15.5px;text-align:left;color:#cfcabb;border-left:2px solid transparent}
+.aitem svg{font-size:20px;color:#8b8678}
+.aitem.on{background:rgba(202,169,94,.12);color:#fff;border-left-color:var(--brass2)}
+.aitem.on svg{color:var(--brass2)}
+.drawer.left .db{padding:10px 8px}
+.drawer.left .df{display:grid;gap:10px;border-color:rgba(255,255,255,.12)}
+.btn.out{border:1px solid rgba(255,255,255,.25);color:#e8b3a8}
+
+.modal{position:fixed;left:50%;top:50%;z-index:100;width:min(450px,92vw);max-height:90vh;overflow-y:auto;background:var(--paper);transform:translate(-50%,-47%);opacity:0;pointer-events:none;transition:.25s;padding:26px 24px}
+.modal.open{transform:translate(-50%,-50%);opacity:1;pointer-events:auto}
+.mh{display:flex;align-items:center;gap:12px;font:600 calc(24px*var(--ds)) var(--display);padding-bottom:16px;margin-bottom:18px;border-bottom:1px solid var(--stone)}
+.mh svg{font-size:23px;color:var(--brass)}
+.mh .x{margin-left:auto;color:var(--mute);font-size:23px}
+.row{display:flex;gap:14px;padding:14px 0;border-bottom:1px solid var(--stone);font-size:14.5px}
+.row svg{font-size:21px;color:var(--brass);margin-top:2px}
+.row h4{font-size:13px;color:var(--mute);font-weight:500;margin-bottom:2px}
+.row a{text-decoration:none}
+.field{display:block;margin-bottom:18px;font-size:13px;color:var(--mute)}
+.field input,.field textarea{display:block;width:100%;margin-top:6px;border:0;border-bottom:1px solid var(--stone2);background:none;padding:9px 0;font-size:16px;outline:0;color:var(--ink);resize:none}
+.field input:focus,.field textarea:focus{border-color:var(--ink)}
+.pick{display:flex;gap:14px;align-items:center;margin-bottom:22px}
+.pick .t{width:62px;height:76px;display:grid;place-items:center;position:relative;overflow:hidden;flex:none}
+.pick .t img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.pick .t span{font:600 22px var(--display);color:rgba(20,22,27,.12)}
+.pick b{font-weight:500;font-size:14.5px;line-height:1.35;display:block}
+.pick em{font:600 calc(21px*var(--ds)) var(--display);font-style:normal}
+.polist{padding-left:20px;display:grid;gap:12px;font-size:14.5px;line-height:1.75}
+.note{font-size:12.5px;color:var(--mute);text-align:center;margin-top:12px}
+#toast{position:fixed;left:50%;bottom:calc(100px + env(safe-area-inset-bottom));transform:translate(-50%,16px);background:var(--ink);color:#fff;padding:12px 22px;font-size:14px;z-index:200;opacity:0;pointer-events:none;transition:.25s;max-width:90vw;text-align:center;border-bottom:2px solid var(--brass2)}
+#toast.show{opacity:1;transform:translate(-50%,0)}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<!-- ===== icon sprite ===== -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="i-bag" viewBox="0 0 24 24"><path d="M5 8h14l-1 12H6L5 8z"/><path d="M9 8V6.5a3 3 0 0 1 6 0V8"/></symbol>
+<symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/></symbol>
+<symbol id="i-down" viewBox="0 0 24 24"><path d="M12 4v11M7.5 11l4.5 4.5 4.5-4.5M5 20h14"/></symbol>
+<symbol id="i-dots" viewBox="0 0 24 24"><circle cx="12" cy="5.5" r="1.1"/><circle cx="12" cy="12" r="1.1"/><circle cx="12" cy="18.5" r="1.1"/></symbol>
+<symbol id="i-doc" viewBox="0 0 24 24"><path d="M7 3h7l4 4v14H7z"/><path d="M14 3v4h4M10 12h5M10 16h5"/></symbol>
+<symbol id="i-phone" viewBox="0 0 24 24"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A15 15 0 0 1 3 6a2 2 0 0 1 2-2z"/></symbol>
+<symbol id="i-return" viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 2.8-6"/><path d="M4 4v5h5"/></symbol>
+<symbol id="i-home" viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v9H4z"/><path d="M10 20v-6h4v6"/></symbol>
+<symbol id="i-layers" viewBox="0 0 24 24"><path d="M12 3l9 5-9 5-9-5z"/><path d="M3 12.5l9 5 9-5"/></symbol>
+<symbol id="i-more" viewBox="0 0 24 24"><circle cx="5.5" cy="12" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circle cx="18.5" cy="12" r="1.2"/></symbol>
+<symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+<symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 21s7-6 7-11a7 7 0 0 0-14 0c0 5 7 11 7 11z"/><circle cx="12" cy="10" r="2.5"/></symbol>
+<symbol id="i-mail" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="1"/><path d="M3.5 6.5L12 13l8.5-6.5"/></symbol>
+<symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+<symbol id="i-chat" viewBox="0 0 24 24"><path d="M4 5h16v11H9.5L5 20v-4H4z"/></symbol>
+<symbol id="i-truck" viewBox="0 0 24 24"><path d="M3 6h11v10H3zM14 10h4l3 3v3h-7"/><circle cx="7" cy="18" r="1.8"/><circle cx="17" cy="18" r="1.8"/></symbol>
+<symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M8.5 12l2.5 2.5 4.5-5"/></symbol>
+<symbol id="i-cash" viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="12" rx="1"/><circle cx="12" cy="12" r="2.6"/></symbol>
+<symbol id="i-grid" viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="7" height="7"/><rect x="13.5" y="3.5" width="7" height="7"/><rect x="3.5" y="13.5" width="7" height="7"/><rect x="13.5" y="13.5" width="7" height="7"/></symbol>
+<symbol id="i-card" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="1.5"/><path d="M3 10h18"/></symbol>
+<symbol id="i-box" viewBox="0 0 24 24"><path d="M12 3l8 4v10l-8 4-8-4V7zM4 7l8 4 8-4M12 11v10"/></symbol>
+<symbol id="i-horn" viewBox="0 0 24 24"><path d="M4 10v4h3l8 4V6L7 10zM18 9a4 4 0 0 1 0 6"/></symbol>
+<symbol id="i-tag" viewBox="0 0 24 24"><path d="M3 12V4h8l10 10-8 8z"/><circle cx="7.5" cy="8.5" r="1.2"/></symbol>
+<symbol id="i-net" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="5"/><rect x="3" y="16" width="6" height="5"/><rect x="15" y="16" width="6" height="5"/><path d="M12 8v4M6 16v-4h12v4"/></symbol>
+<symbol id="i-shop" viewBox="0 0 24 24"><path d="M4 9l1.5-5h13L20 9M4 9a2.5 2.5 0 0 0 5 0 2.5 2.5 0 0 0 6 0 2.5 2.5 0 0 0 5 0M5 11v9h14v-9"/><path d="M10 20v-5h4v5"/></symbol>
+<symbol id="i-logout" viewBox="0 0 24 24"><path d="M10 4H5v16h5M9 12h11M16 8l4 4-4 4"/></symbol>
+<symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/></symbol>
+<symbol id="i-fb" viewBox="0 0 24 24"><path d="M14 8V6.5c0-.8.4-1.2 1.2-1.2H17V2h-2.6C11.8 2 10.5 3.6 10.5 6v2H8v3.5h2.5V22H14V11.5h2.7L17.2 8z"/></symbol>
+<symbol id="i-tt" viewBox="0 0 24 24"><path d="M16 3c.3 2.3 1.8 3.9 4 4.1v3A7.4 7.4 0 0 1 16 9v6.3a5.3 5.3 0 1 1-5.3-5.3v3a2.3 2.3 0 1 0 2.3 2.3V3z"/></symbol>
+<symbol id="i-yt" viewBox="0 0 24 24"><rect x="2.5" y="5" width="19" height="14" rx="4"/><path d="M10 9.2v5.6l4.8-2.8z"/></symbol>
+<symbol id="i-ig" viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="17" height="17" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17" cy="7" r=".6"/></symbol>
+</defs></svg>
+
+<!-- ===== announcement ===== -->
+<div class="notice"><div class="notice-track">
+  <span data-i="n1"></span><span data-i="n2"></span><span data-i="n1"></span><span data-i="n2"></span>
+</div></div>
+
+<!-- ===== header ===== -->
+<header class="top">
+  <div class="wrap" style="position:relative">
+    <div class="bar">
+      <a class="brand" href="#" onclick="goHome();return false"><span class="mono">NH</span><b>NexHub</b></a>
+      <div class="lang" role="group" aria-label="Language">
+        <button data-l="bn" onclick="setLang('bn')">BA</button><button data-l="en" onclick="setLang('en')">EN</button>
+      </div>
+      <button class="ibtn" id="installBtn" aria-label="Install"><svg><use href="#i-down"/></svg></button>
+      <button class="ibtn" onclick="openDrawer('cart')" aria-label="Cart"><svg><use href="#i-bag"/></svg><span class="badge" id="cartBadge" data-n="0"></span></button>
+      <button class="ibtn" id="menuBtn" aria-label="Menu"><svg><use href="#i-dots"/></svg></button>
+    </div>
+    <label class="search"><svg><use href="#i-search"/></svg><input id="q" data-ip="search" autocomplete="off"></label>
+
+    <div class="menu" id="menu">
+      <button onclick="openDrawer('cart')"><svg><use href="#i-bag"/></svg><span><span data-i="m_cart"></span> (<span class="cc">0</span>)</span></button>
+      <button onclick="openModal('track')"><svg><use href="#i-doc"/></svg><span data-i="m_track"></span></button>
+      <button onclick="openModal('contact')"><svg><use href="#i-phone"/></svg><span data-i="m_contact"></span></button>
+      <button onclick="openModal('policy')"><svg><use href="#i-return"/></svg><span data-i="m_policy"></span></button>
+      <button onclick="toggleLang()"><svg><use href="#i-globe"/></svg><span data-i="m_lang"></span></button>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <!-- ===== hero ===== -->
+  <section class="hero" id="home"><div class="hero-in">
+    <div class="until"><div><span data-i="only"></span><b data-i="ten"></b><span data-i="days"></span></div></div>
+    <small class="k" data-i="tagline"></small>
+    <h1 data-i="h1"></h1>
+    <div class="big"><b>5–10%</b><span data-i="off"></span></div>
+    <p data-i="hp"></p>
+    <div class="ticket"><span data-i="promo_use"></span><b>offer20</b><button onclick="copyCode()" data-i="copy"></button></div>
+    <button class="cta" onclick="document.getElementById('products').scrollIntoView({behavior:'smooth'})" data-i="cta"></button>
+  </div></section>
+
+  <!-- ===== categories ===== -->
+  <nav class="tabs" id="tabs" aria-label="Categories"></nav>
+
+  <!-- ===== products ===== -->
+  <div class="head" id="products"><h2 data-i="all"></h2><span id="count"></span></div>
+  <div class="grid" id="grid"></div>
+
+  <!-- ===== assurance ===== -->
+  <section class="assure">
+    <div><svg><use href="#i-truck"/></svg><span><b data-i="a1"></b><small data-i="a1s"></small></span></div>
+    <div><svg><use href="#i-cash"/></svg><span><b data-i="a2"></b><small data-i="a2s"></small></span></div>
+    <div><svg><use href="#i-shield"/></svg><span><b data-i="a3"></b><small data-i="a3s"></small></span></div>
+    <div><svg><use href="#i-return"/></svg><span><b data-i="a4"></b><small data-i="a4s"></small></span></div>
+  </section>
+</main>
+
+<!-- ===== footer ===== -->
+<footer id="footer"><div class="wrap">
+  <div class="fgrid">
+    <div>
+      <a class="brand" href="#" onclick="goHome();return false"><span class="mono">NH</span><b>NexHub</b></a>
+      <p data-i="f_about"></p>
+      <div class="social">
+        <a href="#" aria-label="Facebook"><svg><use href="#i-fb"/></svg></a>
+        <a href="#" aria-label="TikTok"><svg><use href="#i-tt"/></svg></a>
+        <a href="#" aria-label="YouTube"><svg><use href="#i-yt"/></svg></a>
+        <a href="#" aria-label="Instagram"><svg><use href="#i-ig"/></svg></a>
+      </div>
+    </div>
+    <div>
+      <h3 data-i="f_contact"></h3>
+      <div class="fr"><svg><use href="#i-pin"/></svg><span>House 53, Business Koro, Dhaka, Aftabnagar, Block E, Sector 1, Road 6, Lift 1, Dhaka 1212</span></div>
+      <div class="fr"><svg><use href="#i-phone"/></svg><span><span data-i="hotline"></span>: <a href="tel:01991891354">01991891354</a></span></div>
+      <div class="fr"><svg><use href="#i-mail"/></svg><span><span data-i="email"></span>: <a href="mailto:nexhub27@gmail.com">nexhub27@gmail.com</a></span></div>
+      <div class="fr"><svg><use href="#i-clock"/></svg><span><span data-i="hours_l"></span>: 09:00 AM – 08:00 PM</span></div>
+    </div>
+    <div>
+      <h3 data-i="f_service"></h3>
+      <p style="margin-top:0" data-i="f_service_p"></p>
+      <button class="plink" onclick="openModal('policy')"><svg><use href="#i-return"/></svg><span data-i="policy_btn"></span></button>
+    </div>
+  </div>
+  <div class="copy">
+    <span>© 2026 NexHub. <span data-i="rights"></span></span>
+    <span class="safe"><svg><use href="#i-shield"/></svg><span data-i="safe"></span></span>
+    <a class="dev" href="https://wa.me/8801991891354" target="_blank" rel="noopener"><svg><use href="#i-chat"/></svg>Developer Info (WhatsApp)</a>
+  </div>
+</div></footer>
+
+<button class="help" onclick="openModal('contact')"><svg><use href="#i-chat"/></svg><span data-i="help"></span></button>
+
+<nav class="nav">
+  <button class="on" onclick="goHome(this)"><svg><use href="#i-home"/></svg><span data-i="nav_home"></span></button>
+  <button onclick="goCats(this)"><svg><use href="#i-layers"/></svg><span data-i="nav_cat"></span></button>
+  <button onclick="openDrawer('cart')"><svg><use href="#i-bag"/></svg><span data-i="nav_cart"></span><span class="badge cc2" data-n="0"></span></button>
+  <button onclick="openModal('track')"><svg><use href="#i-doc"/></svg><span data-i="nav_track"></span></button>
+  <button onclick="openMore()"><svg><use href="#i-more"/></svg><span data-i="nav_more"></span></button>
+</nav>
+
+<!-- ===== overlays ===== -->
+<div class="scrim" id="scrim" onclick="closeAll()"></div>
+
+<aside class="drawer" id="drawer-cart">
+  <div class="dh"><svg><use href="#i-bag"/></svg><span><span data-i="cart_t"></span> (<span class="cc">0</span>)</span><button class="x" onclick="closeAll()" aria-label="Close"><svg><use href="#i-x"/></svg></button></div>
+  <div class="db" id="cartBody"></div>
+  <div class="df" id="cartFoot" hidden>
+    <div class="sum"><span data-i="total"></span><b id="cartTotal">৳0</b></div>
+    <button class="btn dark block" onclick="checkoutCart()" data-i="order_now"></button>
+  </div>
+</aside>
+
+<aside class="drawer left" id="drawer-admin">
+  <div class="dh"><span data-i="adm_t"></span><button class="x" onclick="closeAll()" aria-label="Close"><svg><use href="#i-x"/></svg></button></div>
+  <div class="db">
+    <button class="aitem"><svg><use href="#i-grid"/></svg><span data-i="ad1"></span></button>
+    <button class="aitem"><svg><use href="#i-bag"/></svg><span data-i="ad2"></span></button>
+    <button class="aitem"><svg><use href="#i-doc"/></svg><span data-i="ad3"></span></button>
+    <button class="aitem"><svg><use href="#i-card"/></svg><span data-i="ad4"></span></button>
+    <button class="aitem"><svg><use href="#i-box"/></svg><span data-i="ad5"></span></button>
+    <button class="aitem"><svg><use href="#i-layers"/></svg><span data-i="ad6"></span></button>
+    <button class="aitem"><svg><use href="#i-card"/></svg><span data-i="ad7"></span></button>
+    <button class="aitem"><svg><use href="#i-horn"/></svg><span data-i="ad8"></span></button>
+    <button class="aitem"><svg><use href="#i-tag"/></svg><span data-i="ad9"></span></button>
+    <button class="aitem on"><svg><use href="#i-net"/></svg><span data-i="ad10"></span></button>
+    <button class="aitem"><svg><use href="#i-shop"/></svg><span data-i="ad11"></span></button>
+    <button class="aitem"><svg><use href="#i-return"/></svg><span data-i="ad12"></span></button>
+    <button class="aitem"><svg><use href="#i-shield"/></svg><span data-i="ad13"></span></button>
+  </div>
+  <div class="df">
+    <button class="btn gold block"><svg><use href="#i-down"/></svg><span data-i="ad_app"></span></button>
+    <button class="btn out block"><svg><use href="#i-logout"/></svg><span data-i="ad_out"></span></button>
+  </div>
+</aside>
+
+<section class="modal" id="modal-track" role="dialog">
+  <div class="mh"><svg><use href="#i-truck"/></svg><span data-i="trk_t"></span><button class="x" onclick="closeAll()" aria-label="Close"><svg><use href="#i-x"/></svg></button></div>
+  <p style="font-size:14.5px;color:#4b4840;margin-bottom:20px" data-i="trk_p"></p>
+  <label class="field"><span data-i="ord_no"></span><input id="tkOrder" placeholder="#000001"></label>
+  <label class="field"><span data-i="ph_l"></span><input id="tkPhone" type="tel" inputmode="numeric" placeholder="01XXXXXXXXX"></label>
+  <button class="btn dark block" onclick="trackOrder()"><svg><use href="#i-search"/></svg><span data-i="trk_btn"></span></button>
+  <div id="tkResult" style="margin-top:16px;font-size:14.5px"></div>
+</section>
+
+<section class="modal" id="modal-contact" role="dialog">
+  <div class="mh"><svg><use href="#i-phone"/></svg><span data-i="m_contact"></span><button class="x" onclick="closeAll()" aria-label="Close"><svg><use href="#i-x"/></svg></button></div>
+  <div class="row"><svg><use href="#i-pin"/></svg><div><h4 data-i="shop_addr"></h4>House 53, Business Koro, Dhaka, Aftabnagar, Block E, Sector 1, Road 6, Lift 1, Dhaka 1212</div></div>
+  <div class="row"><svg><use href="#i-phone"/></svg><div><h4 data-i="helpline"></h4><a href="tel:01991891354">01991891354</a></div></div>
+  <div class="row"><svg><use href="#i-mail"/></svg><div><h4 data-i="email_l"></h4><a href="mailto:nexhub27@gmail.com">nexhub27@gmail.com</a></div></div>
+  <div class="row"><svg><use href="#i-clock"/></svg><div><h4 data-i="sup_time"></h4>09:00 AM – 08:00 PM</div></div>
+  <div style="display:grid;gap:10px;margin-top:20px">
+    <a class="btn dark" style="text-decoration:none" href="https://wa.me/8801991891354" target="_blank" rel="noopener"><svg><use href="#i-chat"/></svg><span data-i="wa"></span></a>
+    <a class="btn line" style="text-decoration:none" href="#" target="_blank" rel="noopener"><svg><use href="#i-fb"/></svg><span data-i="fb"></span></a>
+    <button class="btn" style="color:var(--mute);height:42px" onclick="closeAll()" data-i="close"></button>
+  </div>
+</section>
+
+<section class="modal" id="modal-policy" role="dialog">
+  <div class="mh"><svg><use href="#i-return"/></svg><span data-i="m_policy"></span><button class="x" onclick="closeAll()" aria-label="Close"><svg><use href="#i-x"/></svg></button></div>
+  <ol class="polist"><li data-i="p1"></li><li data-i="p2"></li><li data-i="p3"></li><li data-i="p4"></li></ol>
+</section>
+
+<section class="modal" id="modal-order" role="dialog">
+  <div class="mh"><svg><use href="#i-bag"/></svg><span data-i="conf_t"></span><button class="x" onclick="closeAll()" aria-label="Close"><svg><use href="#i-x"/></svg></button></div>
+  <div class="pick" id="orderPick"></div>
+  <label class="field"><span data-i="name_l"></span><input id="oName" data-ip="name_ph" autocomplete="name"></label>
+  <label class="field"><span data-i="ph_l"></span><input id="oPhone" type="tel" inputmode="numeric" placeholder="01XXXXXXXXX" autocomplete="tel"></label>
+  <label class="field"><span data-i="addr_l"></span><textarea id="oAddr" rows="2" data-ip="addr_ph"></textarea></label>
+  <label class="field"><span data-i="promo_l"></span><input id="oPromo" placeholder="offer20"></label>
+  <div class="sum"><span data-i="total"></span><b id="oTotal">৳0</b></div>
+  <button class="btn dark block" id="oBtn" onclick="submitOrder()" data-i="order_now"></button>
+  <p class="note" data-i="cod"></p>
+</section>
+
+<div id="toast"></div>
+
+<!-- =====================================================
+     APP SCRIPT
+===================================================== -->
+<script>
+/* ---------- translations ---------- */
+const I18N = {
+bn:{
+ search:"পণ্য বা মডেল সার্চ করুন...",
+ n1:"NexHub-এ স্বাগতম — ঢাকায় ২৪ ঘণ্টায়, সারা দেশে ২–৩ দিনে ডেলিভারি",
+ n2:"প্রোমো কোড <b>offer20</b> — সব প্রোডাক্টে ৫%–১০% ছাড়",
+ m_cart:"কার্ট", m_track:"অর্ডার ট্র্যাক করুন", m_contact:"যোগাযোগ করুন", m_policy:"রিটার্ন ও রিফান্ড পলিসি", m_lang:"Switch to English",
+ tagline:"বেস্ট গ্যাজেট, বেস্ট লাইফ", h1:"স্টক ক্লিয়ারেন্স অফার", off:"ছাড়",
+ hp:"সকল প্রোডাক্টে বিশেষ মূল্যছাড়। সীমিত সময়ের এই সুযোগ হাতছাড়া করবেন না।",
+ promo_use:"অর্ডারের সময় প্রোমো কোড দিন", copy:"কপি", cta:"এখনই অর্ডার করুন",
+ only:"মাত্র ", ten:"১০", days:"দিনের জন্য",
+ all:"সকল পণ্য", items:n=>`${n}টি পণ্য`,
+ c_all:"সব পণ্য", c_gadget:"গ্যাজেট আইটেম", c_powerbank:"পাওয়ার ব্যাংক", c_gaming:"গেমিং", c_winter:"শীতের আইটেম", c_cooler:"মোবাইল কুলার",
+ k_watch:"ঘড়ি ও গ্যাজেট", k_powerbank:"পাওয়ার ব্যাংক", k_winter:"শীতের আইটেম", k_cooler:"মোবাইল কুলার", k_gaming:"গেমিং",
+ in_stock:"ইন স্টক", low:"মাত্র ৩টি বাকি", disc:"ছাড়", order_now:"অর্ডার নাও", add_cart:"কার্টে যোগ করুন",
+ a1:"দ্রুত ডেলিভারি", a1s:"সারা বাংলাদেশে", a2:"ক্যাশ অন ডেলিভারি", a2s:"পণ্য হাতে পেয়ে মূল্য পরিশোধ",
+ a3:"জেনুইন প্রডাক্ট", a3s:"১০০% অরিজিনাল", a4:"সহজ রিটার্ন", a4s:"পণ্য পরিবর্তনের সুবিধা",
+ f_about:"সারা বাংলাদেশে বিশ্বস্ত অনলাইন শপিং। জেনুইন প্রডাক্ট, দ্রুততম হোম ডেলিভারি এবং সহজ ক্যাশ অন ডেলিভারি সেবা।",
+ f_contact:"যোগাযোগ ও হেল্পলাইন", hotline:"হটলাইন", email:"ইমেইল", hours_l:"সাপোর্ট সময়",
+ f_service:"গ্রাহক সেবা ও পলিসি", f_service_p:"আপনার সন্তুষ্টিই আমাদের অগ্রাধিকার। যেকোনো সমস্যা বা পণ্য পরিবর্তনের জন্য আমাদের সাথে যোগাযোগ করুন।",
+ policy_btn:"রিটার্ন ও রিফান্ড পলিসি দেখুন", rights:"সর্বস্বত্ব সংরক্ষিত।", safe:"১০০% নিরাপদ শপিং এবং দ্রুত ডেলিভারি",
+ help:"সাহায্য", nav_home:"হোম", nav_cat:"ক্যাটাগরি", nav_cart:"কার্ট", nav_track:"ট্র্যাক", nav_more:"আরও",
+ cart_t:"শপিং কার্ট", empty_t:"আপনার কার্ট বর্তমানে খালি", empty_p:"পছন্দের পণ্য যোগ করে অর্ডার সম্পন্ন করুন।", start:"শপিং শুরু করুন", total:"মোট",
+ adm_t:"অ্যাডমিন মেনু", ad1:"ড্যাশবোর্ড", ad2:"অর্ডার ম্যানেজমেন্ট", ad3:"রিপোর্ট", ad4:"পেমেন্ট ভেরিফিকেশন", ad5:"প্রোডাক্ট ম্যানেজমেন্ট",
+ ad6:"ক্যাটাগরি ম্যানেজমেন্ট", ad7:"ডেলিভারি ও পেমেন্ট", ad8:"নোটিশ ও ব্যানার", ad9:"কুপন ডিসকাউন্ট", ad10:"কুরিয়ার API ইন্টিগ্রেশন",
+ ad11:"শপ সেটিংস", ad12:"রিটার্ন পলিসি", ad13:"অডিট লগ রিপোর্ট", ad_app:"এডমিন অ্যাপ ডাউনলোড", ad_out:"লগআউট করুন",
+ trk_t:"অর্ডার ট্র্যাকিং", trk_p:"আপনার অর্ডারের বর্তমান অবস্থা জানতে অর্ডার নম্বর ও ফোন নম্বর প্রদান করুন।", ord_no:"অর্ডার নম্বর (যেমন: #000001)", ph_l:"গ্রাহকের মোবাইল নম্বর", trk_btn:"ট্র্যাক করুন",
+ shop_addr:"দোকানের ঠিকানা", helpline:"হেল্পলাইন মোবাইল", email_l:"ইমেইল অ্যাড্রেস", sup_time:"সাপোর্ট সময়সীমা", wa:"হোয়াটসঅ্যাপে চ্যাট করুন", fb:"আমাদের ফেসবুক পেজ ভিজিট করুন", close:"বন্ধ করুন",
+ p1:"পণ্য হাতে পাওয়ার সময় ডেলিভারি ম্যানের সামনে চেক করে নিন।", p2:"ত্রুটিযুক্ত বা ভুল পণ্য পেলে ২৪ ঘণ্টার মধ্যে আমাদের হেল্পলাইনে জানান।",
+ p3:"পণ্য অবশ্যই অব্যবহৃত ও অরিজিনাল প্যাকেজিংয়ে থাকতে হবে।", p4:"যাচাই শেষে পণ্য পরিবর্তন বা রিফান্ডের ব্যবস্থা করা হবে।",
+ conf_t:"অর্ডার নিশ্চিত করুন", name_l:"আপনার নাম", name_ph:"পুরো নাম", addr_l:"সম্পূর্ণ ঠিকানা", addr_ph:"এলাকা, রোড, বাসা নম্বর, জেলা", promo_l:"প্রোমো কোড (ঐচ্ছিক)",
+ cod:"ক্যাশ অন ডেলিভারি — ডেলিভারি চার্জ আলাদা", more:n=>`+ আরও ${n}টি পণ্য`,
+ t_added:"কার্টে যোগ হয়েছে", t_copied:"কোড কপি হয়েছে: offer20", t_invalid:"নাম, সঠিক মোবাইল নম্বর (01XXXXXXXXX) ও ঠিকানা দিন",
+ t_ok:no=>`অর্ডার সফল হয়েছে। অর্ডার নম্বর ${no}`, t_fail:"অর্ডার পাঠানো যায়নি, আবার চেষ্টা করুন", t_install:"ব্রাউজার মেনু থেকে 'Add to Home screen' দিন",
+ t_trk_need:"অর্ডার নম্বর ও মোবাইল নম্বর দিন।", t_trk_none:"কোনো অর্ডার পাওয়া যায়নি। নম্বর মিলিয়ে দেখুন।", t_trk_wait:"খোঁজা হচ্ছে...", t_trk_off:"ট্র্যাকিং সার্ভিস এখনো চালু হয়নি।", status:"অবস্থা",
+ s_pending:"অপেক্ষমাণ", s_confirmed:"নিশ্চিত হয়েছে", s_shipped:"কুরিয়ারে পাঠানো হয়েছে", s_delivered:"ডেলিভারি সম্পন্ন", s_cancelled:"বাতিল"
+},
+en:{
+ search:"Search products or models...",
+ n1:"Welcome to NexHub — 24-hour delivery in Dhaka, 2–3 days nationwide",
+ n2:"Promo code <b>offer20</b> — 5%–10% off every product",
+ m_cart:"Cart", m_track:"Track order", m_contact:"Contact us", m_policy:"Return & refund policy", m_lang:"বাংলায় দেখুন",
+ tagline:"Best gadgets, better life", h1:"Stock Clearance Sale", off:"off",
+ hp:"Special pricing across every product. A limited-time offer — don't miss it.",
+ promo_use:"Use promo code at checkout", copy:"Copy", cta:"Order now",
+ only:"Only ", ten:"10", days:"days left",
+ all:"All Products", items:n=>`${n} items`,
+ c_all:"All", c_gadget:"Gadgets", c_powerbank:"Power banks", c_gaming:"Gaming", c_winter:"Winter wear", c_cooler:"Phone coolers",
+ k_watch:"Watches & Gadgets", k_powerbank:"Power Bank", k_winter:"Winter Wear", k_cooler:"Mobile Cooler", k_gaming:"Gaming",
+ in_stock:"In stock", low:"Only 3 left", disc:"off", order_now:"Order Now", add_cart:"Add to cart",
+ a1:"Fast delivery", a1s:"All over Bangladesh", a2:"Cash on delivery", a2s:"Pay when you receive",
+ a3:"Genuine products", a3s:"100% original", a4:"Easy returns", a4s:"Exchange support",
+ f_about:"Trusted online shopping across Bangladesh. Genuine products, fast home delivery and easy cash on delivery.",
+ f_contact:"Contact & helpline", hotline:"Hotline", email:"Email", hours_l:"Support hours",
+ f_service:"Customer care & policy", f_service_p:"Your satisfaction comes first. Contact us for any issue or product exchange.",
+ policy_btn:"View return & refund policy", rights:"All rights reserved.", safe:"100% secure shopping and fast delivery",
+ help:"Help", nav_home:"Home", nav_cat:"Categories", nav_cart:"Cart", nav_track:"Track", nav_more:"More",
+ cart_t:"Shopping cart", empty_t:"Your cart is empty", empty_p:"Add your favourite products to place an order.", start:"Start shopping", total:"Total",
+ adm_t:"Admin menu", ad1:"Dashboard", ad2:"Order management", ad3:"Reports", ad4:"Payment verification", ad5:"Product management",
+ ad6:"Category management", ad7:"Delivery & payment", ad8:"Notices & banners", ad9:"Coupons & discounts", ad10:"Courier API integration",
+ ad11:"Shop settings", ad12:"Return policy", ad13:"Audit log report", ad_app:"Download admin app", ad_out:"Log out",
+ trk_t:"Order tracking", trk_p:"Enter your order number and phone number to see the current status of your order.", ord_no:"Order number (e.g. #000001)", ph_l:"Customer mobile number", trk_btn:"Track order",
+ shop_addr:"Store address", helpline:"Helpline", email_l:"Email address", sup_time:"Support hours", wa:"Chat on WhatsApp", fb:"Visit our Facebook page", close:"Close",
+ p1:"Please check the product in front of the delivery man on receipt.", p2:"If you receive a defective or wrong item, tell our helpline within 24 hours.",
+ p3:"The product must be unused and in its original packaging.", p4:"After verification, an exchange or refund will be arranged.",
+ conf_t:"Confirm your order", name_l:"Your name", name_ph:"Full name", addr_l:"Full address", addr_ph:"Area, road, house no., district", promo_l:"Promo code (optional)",
+ cod:"Cash on delivery — delivery charge extra", more:n=>`+ ${n} more item${n>1?'s':''}`,
+ t_added:"Added to cart", t_copied:"Code copied: offer20", t_invalid:"Enter your name, a valid mobile number (01XXXXXXXXX) and address",
+ t_ok:no=>`Order placed. Order number ${no}`, t_fail:"Could not send the order. Please try again", t_install:"Use 'Add to Home screen' from your browser menu",
+ t_trk_need:"Enter the order number and mobile number.", t_trk_none:"No order found. Please check the details.", t_trk_wait:"Searching...", t_trk_off:"Tracking is not connected yet.", status:"Status",
+ s_pending:"Pending", s_confirmed:"Confirmed", s_shipped:"Handed to courier", s_delivered:"Delivered", s_cancelled:"Cancelled"
+}};
+
+/* ---------- products (img: ছবির লিংক বা /images/xxx.jpg বসান) ---------- */
+let PRODUCTS = [
+ {id:1,name:"Black Paisley Hoodie & Dropsoulder Combo",cat:"winter",price:1200,old:0,stock:"in",tags:[],img:""},
+ {id:2,name:"VEN-DENS VD-PB030 10000mAh Wireless Power Bank with Magsafe",cat:"powerbank",price:1900,old:0,stock:"in",tags:[],img:""},
+ {id:3,name:"X9 Handhold Game Console black hawk",cat:"watch",price:4500,old:0,stock:"in",tags:["gaming"],img:""},
+ {id:4,name:"Hoco GA6 Glacier Mobile Cooler",cat:"cooler",price:1500,old:2000,stock:"in",tags:[],img:""},
+ {id:5,name:"J36 Ultra Retro Handheld Game Console (100% Original)",cat:"watch",price:5500,old:0,stock:"in",tags:["gaming"],img:""},
+ {id:6,name:"P6 Retro Game Console with 620 Classic Games & TV Support",cat:"watch",price:2500,old:0,stock:"in",tags:["gaming"],img:""},
+ {id:7,name:"10M ARGB Neon Rope Light — App & Remote Control (original)",cat:"watch",price:2950,old:0,stock:"in",tags:[],img:""},
+ {id:8,name:"Ven-Dens 50000mAh VD-PB063 22.5W Fast Charging Power Bank",cat:"powerbank",price:2600,old:3200,stock:"in",tags:[],img:""}
+];
+const CATS=["all","gadget","powerbank","gaming","winter","cooler"];
+const TONES=["#ece8e0","#e4e6e7","#e9e4dc","#dfe4e2"];
+
+/* ---------- state ---------- */
+const $=id=>document.getElementById(id);
+const bn=n=>"৳"+Number(n).toLocaleString("en-US");
+let lang="bn", activeCat="all", query="", cart=[], orderItems=[];
+try{ lang=localStorage.getItem("nx_lang")||"bn"; cart=JSON.parse(localStorage.getItem("nx_cart")||"[]") }catch(e){}
+const T=(k,...a)=>{const v=(I18N[lang][k]??I18N.bn[k]??k);return typeof v==="function"?v(...a):v};
+const pid=id=>PRODUCTS.find(p=>p.id===id);
+const thumbInner=p=>`<span class="nh">NH</span>${p.img?`<img src="${p.img}" alt="${p.name}" loading="lazy">`:""}`;
+
+/* ---------- language ---------- */
+function setLang(l){
+  lang=l; try{localStorage.setItem("nx_lang",l)}catch(e){}
+  document.documentElement.lang=l;
+  document.title=l==="bn"?"NexHub – বেস্ট গ্যাজেট, বেস্ট লাইফ":"NexHub – Best gadgets, better life";
+  document.querySelectorAll("[data-i]").forEach(e=>{e.innerHTML=T(e.dataset.i)});
+  document.querySelectorAll("[data-ip]").forEach(e=>{e.placeholder=T(e.dataset.ip)});
+  document.querySelectorAll(".lang button").forEach(b=>b.classList.toggle("on",b.dataset.l===l));
+  renderTabs(); renderGrid(); renderCart();
+}
+function toggleLang(){ setLang(lang==="bn"?"en":"bn"); $("menu").classList.remove("open") }
+
+/* ---------- catalogue ---------- */
+function renderTabs(){
+  $("tabs").innerHTML=CATS.map(c=>`<button class="tab ${c===activeCat?'on':''}" onclick="setCat('${c}')">${T('c_'+c)}</button>`).join("");
+}
+function setCat(c){activeCat=c;renderTabs();renderGrid()}
+function visible(){
+  return PRODUCTS.filter(p=>{
+    const c=activeCat;
+    const okC = c==="all" || (c==="gadget"?p.cat==="watch": c==="gaming"?(p.tags||[]).includes("gaming"):p.cat===c);
+    return okC && (!query || (p.name+T('k_'+p.cat)).toLowerCase().includes(query));
+  });
+}
+function renderGrid(){
+  const list=visible();
+  $("count").textContent="("+T("items",list.length)+")";
+  if(!list.length){$("grid").innerHTML=`<div class="empty">—</div>`;return}
+  $("grid").innerHTML=list.map((p,i)=>{
+    const pct=p.old?Math.round((p.old-p.price)/p.old*100):0;
+    return `<article class="card">
+      <div class="thumb" style="background:${TONES[i%4]}">${thumbInner(p)}
+        <span class="stock ${p.stock==='low'?'low':''}"><i></i>${p.stock==='low'?T('low'):T('in_stock')}</span>
+        ${pct?`<span class="tag">-${pct}% ${T('disc')}</span>`:''}
+      </div>
+      <div class="info">
+        <div class="cat">${T('k_'+p.cat)}</div>
+        <div class="name">${p.name}</div>
+        <div class="price"><b>${bn(p.price)}</b>${p.old?`<s>${bn(p.old)}</s>`:''}</div>
+        <div class="acts">
+          <button class="mini" onclick="addCart(${p.id})" aria-label="${T('add_cart')}"><svg><use href="#i-bag"/></svg></button>
+          <button class="ord" onclick="orderNow(${p.id})">${T('order_now')}</button>
+        </div>
+      </div></article>`}).join("");
+}
+$("q").addEventListener("input",e=>{query=e.target.value.trim().toLowerCase();renderGrid()});
+
+/* ---------- cart ---------- */
+function persist(){try{localStorage.setItem("nx_cart",JSON.stringify(cart))}catch(e){}renderCart()}
+function addCart(id){const f=cart.find(x=>x.id===id);f?f.q++:cart.push({id,q:1});persist();toast(T("t_added"))}
+function changeQ(id,d){const f=cart.find(x=>x.id===id);if(!f)return;f.q+=d;if(f.q<=0)cart=cart.filter(x=>x.id!==id);persist()}
+function renderCart(){
+  cart=cart.filter(c=>pid(c.id));
+  const n=cart.reduce((a,b)=>a+b.q,0);
+  document.querySelectorAll(".cc").forEach(e=>e.textContent=n);
+  [$("cartBadge"),...document.querySelectorAll(".cc2")].forEach(e=>{e.textContent=n||"";e.dataset.n=n});
+  if(!cart.length){
+    $("cartBody").innerHTML=`<div class="cart-empty"><div class="ring"><svg><use href="#i-bag"/></svg></div><h3>${T('empty_t')}</h3><p>${T('empty_p')}</p><button class="btn dark" onclick="closeAll();document.getElementById('products').scrollIntoView()">${T('start')}</button></div>`;
+    $("cartFoot").hidden=true;return;
+  }
+  let total=0;
+  $("cartBody").innerHTML=cart.map((c,i)=>{const p=pid(c.id);total+=p.price*c.q;
+    return `<div class="ln"><div class="t" style="background:${TONES[i%4]}"><span>NH</span>${p.img?`<img src="${p.img}" alt="">`:''}</div>
+    <div class="m"><b>${p.name}</b>${bn(p.price)}<br><div class="qty"><button onclick="changeQ(${p.id},-1)">−</button><span>${c.q}</span><button onclick="changeQ(${p.id},1)">+</button></div></div></div>`}).join("");
+  $("cartTotal").textContent=bn(total);$("cartFoot").hidden=false;
+}
+function checkoutCart(){orderItems=cart.map(c=>({...c}));openOrder()}
+
+/* ---------- order ---------- */
+function orderNow(id){orderItems=[{id,q:1}];openOrder()}
+function orderTotal(){return orderItems.reduce((a,c)=>a+pid(c.id).price*c.q,0)}
+function openOrder(){
+  const p=pid(orderItems[0].id);
+  $("orderPick").innerHTML=`<div class="t" style="background:${TONES[0]}"><span>NH</span>${p.img?`<img src="${p.img}" alt="">`:''}</div><div><b>${p.name}</b>${orderItems.length>1?`<small style="color:var(--mute)">${T('more',orderItems.length-1)}</small><br>`:''}<em>${bn(orderTotal())}</em></div>`;
+  $("oTotal").textContent=bn(orderTotal());
+  openModal("order");
+}
+async function submitOrder(){
+  const name=$("oName").value.trim(),phone=$("oPhone").value.trim(),addr=$("oAddr").value.trim(),promo=$("oPromo").value.trim();
+  if(!name||!/^01\d{9}$/.test(phone)||!addr){toast(T("t_invalid"));return}
+  const orderNo="#"+String(Date.now()).slice(-6);
+  const data={orderNo,name,phone,address:addr,promo,total:orderTotal(),status:"pending",
+    items:orderItems.map(c=>({id:c.id,name:pid(c.id).name,price:pid(c.id).price,qty:c.q}))};
+  const btn=$("oBtn");btn.disabled=true;btn.style.opacity=.6;
+  try{
+    if(window.NX_DB) await window.NX_DB.saveOrder(data);
+    closeAll();toast(T("t_ok",orderNo));
+    if(orderItems.length>1||cart.length===orderItems.length){cart=[];persist()}
+    $("oName").value=$("oPhone").value=$("oAddr").value=$("oPromo").value="";
+  }catch(e){console.error(e);toast(T("t_fail"))}
+  btn.disabled=false;btn.style.opacity=1;
+}
+
+/* ---------- tracking ---------- */
+async function trackOrder(){
+  const o=$("tkOrder").value.trim(),p=$("tkPhone").value.trim(),out=$("tkResult");
+  if(!o||!p){out.innerHTML=`<span style="color:var(--err)">${T("t_trk_need")}</span>`;return}
+  if(!window.NX_DB){out.textContent=T("t_trk_off");return}
+  out.textContent=T("t_trk_wait");
+  try{
+    const r=await window.NX_DB.findOrder(o.startsWith("#")?o:"#"+o,p);
+    out.innerHTML=r?`<div class="row" style="border:0;padding:0"><svg><use href="#i-truck"/></svg><div><h4>${T("status")} — ${r.orderNo}</h4><b>${T("s_"+(r.status||"pending"))}</b></div></div>`
+                   :`<span style="color:var(--err)">${T("t_trk_none")}</span>`;
+  }catch(e){console.error(e);out.textContent=T("t_trk_none")}
+}
+
+/* ---------- overlays / nav ---------- */
+function closeAll(){document.querySelectorAll(".drawer.open,.modal.open").forEach(e=>e.classList.remove("open"));$("scrim").classList.remove("show");$("menu").classList.remove("open")}
+function openDrawer(n){closeAll();$("drawer-"+n).classList.add("open");$("scrim").classList.add("show")}
+function openModal(n){closeAll();$("modal-"+n).classList.add("open");$("scrim").classList.add("show")}
+$("menuBtn").addEventListener("click",e=>{e.stopPropagation();$("menu").classList.toggle("open")});
+document.addEventListener("click",e=>{if(!e.target.closest("#menu"))$("menu").classList.remove("open")});
+document.addEventListener("keydown",e=>{if(e.key==="Escape")closeAll()});
+function navOn(b){document.querySelectorAll(".nav button").forEach(x=>x.classList.remove("on"));if(b)b.classList.add("on")}
+function goHome(b){navOn(b);window.scrollTo({top:0,behavior:"smooth"})}
+function goCats(b){navOn(b);$("tabs").scrollIntoView({behavior:"smooth",block:"center"})}
+function openMore(){openDrawer("admin")} /* সাধারণ গ্রাহকের জন্য চাইলে openModal('contact') করুন */
+function toast(t){const el=$("toast");el.textContent=t;el.classList.add("show");clearTimeout(el._t);el._t=setTimeout(()=>el.classList.remove("show"),2600)}
+function copyCode(){try{navigator.clipboard.writeText("offer20")}catch(e){}toast(T("t_copied"))}
+let deferred;window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();deferred=e});
+$("installBtn").addEventListener("click",()=>{deferred?deferred.prompt():toast(T("t_install"))});
+
+/* Firebase তৈরি হলে products রিফ্রেশ */
+window.addEventListener("nx-products",e=>{PRODUCTS=e.detail;renderTabs();renderGrid();renderCart()});
+
+setLang(lang);
+</script>
+
+<!-- =====================================================
+     FIREBASE (Firestore) — config বসালেই চালু হবে
+===================================================== -->
+<script type="module">
+import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import {getFirestore,collection,addDoc,getDocs,query,where,limit,orderBy,serverTimestamp}
+  from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+/* Firebase Console → Project settings → Your apps → Web app থেকে কপি করে বসান */
+const firebaseConfig = {
+  apiKey:"YOUR_API_KEY",
+  authDomain:"YOUR_PROJECT.firebaseapp.com",
+  projectId:"YOUR_PROJECT_ID",
+  storageBucket:"YOUR_PROJECT.appspot.com",
+  messagingSenderId:"YOUR_SENDER_ID",
+  appId:"YOUR_APP_ID"
+};
+
+if(firebaseConfig.apiKey!=="YOUR_API_KEY"){
+  const db=getFirestore(initializeApp(firebaseConfig));
+  window.NX_DB={
+    /* অর্ডার সেভ: collection "orders" */
+    async saveOrder(d){ await addDoc(collection(db,"orders"),{...d,createdAt:serverTimestamp()}) },
+    /* ট্র্যাকিং: অর্ডার নম্বর + ফোন মিললে স্ট্যাটাস */
+    async findOrder(orderNo,phone){
+      const s=await getDocs(query(collection(db,"orders"),where("orderNo","==",orderNo),where("phone","==",phone),limit(1)));
+      return s.empty?null:s.docs[0].data();
+    }
+  };
+  /* পণ্য: collection "products" (ফিল্ড: id,name,cat,price,old,stock,tags[],img) — খালি থাকলে উপরের ডিফল্ট তালিকা দেখাবে */
+  try{
+    const s=await getDocs(collection(db,"products"));
+    if(!s.empty) window.dispatchEvent(new CustomEvent("nx-products",{detail:s.docs.map((d,i)=>({id:i+1,tags:[],old:0,stock:"in",img:"",...d.data()}))}));
+  }catch(e){console.warn("products load skipped",e)}
+}
+</script>
+</body>
+<!-- NexHub premium design: কোডের একদম শেষের </body> এর ঠিক উপরে পেস্ট করুন -->
+<style>
+:root{--ivory:#f8fafc;--ink:#0f172a;--night:#0f172a;--stone:#e8edf3;--stone2:#dbe3ec;--mute:#64748b;--brass:#0284c7;--brass2:#38bdf8;--grad:linear-gradient(100deg,#0284c7,#4f35d8);--soft:0 8px 24px -14px rgba(15,23,42,.25)}
+html[lang="bn"]{--display:'Hind Siliguri',sans-serif}
+html[lang="en"]{--display:'Inter',sans-serif;--ds:1}
+.top{background:rgba(255,255,255,.95)}
+.mono{border:0;border-radius:14px;box-shadow:var(--soft);color:#e6007e;background:#fff}
+.lang{border-radius:99px;overflow:hidden}
+.ibtn{border-radius:12px}
+#installBtn{background:#e0f2fe;color:#0369a1;border:1px solid #7dd3fc}
+.search{border:1px solid var(--stone);border-radius:16px;background:#f8fafc;padding:0 16px;margin-bottom:10px}
+.notice{background:var(--grad);color:#fff}
+.notice b{color:#fde047}
+.menu{border-radius:20px;overflow:hidden}
+.hero{border-radius:22px;box-shadow:var(--soft);background:#14081a}
+.hero-in{border-radius:16px;border-color:rgba(236,72,153,.4)}
+.hero .big b,.hero small.k{color:#f472b6}
+.ticket{border-radius:14px;border-color:#f472b6}
+.ticket button,.cta{border-radius:99px}
+.ticket button{color:#f9a8d4;border-color:#f472b6}
+.cta{background:#db2777;color:#fff}
+.hero.has-banner{background:none}
+.hero.has-banner::before{display:none}
+.hero.has-banner img{display:block;width:100%}
+.tabs{border:0;gap:10px;padding-bottom:4px}
+.tab{padding:10px 20px;margin:0;border:1px solid var(--stone);border-radius:99px;background:#fff}
+.tab.on{background:#0284c7;color:#fff;border-color:#0284c7}
+.card{background:#fff;border:1px solid var(--stone);border-radius:20px;overflow:hidden;box-shadow:var(--soft)}
+.info{padding:12px}
+.stock{left:auto;right:10px;background:#059669;color:#fff;border-radius:99px}
+.stock i,.stock.low i{background:#fff}
+.stock.low{background:#d97706}
+.tag{left:10px;right:auto;background:#e11d48;border-radius:99px}
+.price b{color:#0369a1}
+.acts .mini,.acts .ord{flex:1;width:auto;min-width:0;height:42px;border-radius:13px;font-size:13px}
+.acts .mini{display:flex;align-items:center;justify-content:center;gap:5px;background:#f0f9ff;border-color:#bae6fd;color:#0369a1;white-space:nowrap}
+.acts .mini::after{content:"কার্টে যোগ"}
+html[lang="en"] .acts .mini::after{content:"Add"}
+.acts .ord,.btn.dark{background:var(--grad)}
+.assure{border:0;gap:10px}
+.assure div,.assure div:nth-child(n){border:1px solid var(--stone);border-radius:18px;background:#fff}
+.btn,.plink,.dev{border-radius:14px}
+.btn.line{background:#2563eb;border:0;color:#fff}
+.social a{border-radius:14px}
+.social a:nth-child(1){background:#172554;color:#60a5fa}
+.social a:nth-child(3){background:#450a0a;color:#f87171}
+.social a:nth-child(4){background:#500724;color:#f472b6}
+.plink{background:rgba(255,255,255,.06)}
+.dev,.help{background:linear-gradient(100deg,#0d9488,#059669);border:0;border-radius:99px}
+.help svg{color:#fff}
+.nav button.on{color:#0284c7}
+.modal{border-radius:28px}
+.row{border:1px solid var(--stone);border-radius:18px;background:#f8fafc;padding:14px 16px;margin-bottom:12px}
+.field input,.field textarea{border:1px solid var(--stone2);border-radius:14px;padding:12px 14px}
+.thumb,.pick .t,.ln .t,.qty{border-radius:14px}
+.card .thumb{border-radius:0}
+.cart-empty .ring{border:0;background:#e0f2fe}
+#toast{border-radius:99px;border:0}
+.drawer{border-radius:24px 0 0 24px}
+.drawer.left{border-radius:0 24px 24px 0}
+.aitem{border:0;border-radius:14px}
+.aitem.on{background:#0284c7}
+.aitem.on svg{color:#fff}
+.btn.gold{background:#0284c7;color:#fff}
+.btn.out{background:#1e293b;border:0;color:#fda4af}
+</style>
+<script>
+/* আপনার ব্যানার ও লোগোর ছবির লিংক এখানে বসান */
+const BANNER="", LOGO="";
+if(BANNER){const h=$("home");h.classList.add("has-banner");h.innerHTML=`<img src="${BANNER}" alt="NexHub offer" onclick="$('products').scrollIntoView({behavior:'smooth'})">`}
+if(LOGO) document.querySelectorAll(".mono").forEach(m=>m.innerHTML=`<img src="${LOGO}" alt="" style="width:100%;border-radius:14px">`);
+/* "আরও" চাপলে কাস্টমার আর অ্যাডমিন মেনু দেখবে না */
+openMore=()=>openModal("contact");
+if(location.hash==="#admin") openDrawer("admin");
+</script>
