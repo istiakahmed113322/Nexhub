@@ -432,6 +432,14 @@ footer h3{font:600 calc(21px*var(--ds)) var(--display);color:#fff;margin-bottom:
   <p class="note" data-i="cod"></p>
 </section>
 
+<!-- ===== invoice (অর্ডার সফল হলে দেখাবে) ===== -->
+<section class="modal" id="modal-invoice" role="dialog">
+  <div class="mh"><svg><use href="#i-doc"/></svg><span data-i="inv_t"></span><button class="x" onclick="closeAll()" aria-label="Close"><svg><use href="#i-x"/></svg></button></div>
+  <div id="invBody"></div>
+  <p class="note" data-i="inv_keep"></p>
+  <button class="btn dark block" style="margin-top:16px" onclick="printInvoice()"><svg><use href="#i-down"/></svg><span data-i="inv_print"></span></button>
+</section>
+
 <div id="toast"></div>
 
 <!-- =====================================================
@@ -473,7 +481,8 @@ bn:{
  t_added:"কার্টে যোগ হয়েছে", t_copied:"কোড কপি হয়েছে: offer20", t_invalid:"নাম, সঠিক মোবাইল নম্বর (01XXXXXXXXX) ও ঠিকানা দিন",
  t_ok:no=>`অর্ডার সফল হয়েছে। অর্ডার নম্বর ${no}`, t_fail:"অর্ডার পাঠানো যায়নি, আবার চেষ্টা করুন", t_install:"ব্রাউজার মেনু থেকে 'Add to Home screen' দিন",
  t_trk_need:"অর্ডার নম্বর ও মোবাইল নম্বর দিন।", t_trk_none:"কোনো অর্ডার পাওয়া যায়নি। নম্বর মিলিয়ে দেখুন।", t_trk_wait:"খোঁজা হচ্ছে...", t_trk_off:"ট্র্যাকিং সার্ভিস এখনো চালু হয়নি।", status:"অবস্থা",
- s_pending:"অপেক্ষমাণ", s_confirmed:"নিশ্চিত হয়েছে", s_shipped:"কুরিয়ারে পাঠানো হয়েছে", s_delivered:"ডেলিভারি সম্পন্ন", s_cancelled:"বাতিল"
+ s_pending:"অপেক্ষমাণ", s_confirmed:"নিশ্চিত হয়েছে", s_shipped:"কুরিয়ারে পাঠানো হয়েছে", s_delivered:"ডেলিভারি সম্পন্ন", s_cancelled:"বাতিল",
+ inv_t:"ইনভয়েস", inv_print:"প্রিন্ট / PDF সেভ", inv_keep:"ট্র্যাক করতে অর্ডার নম্বর ও মোবাইল নম্বর সংরক্ষণ করুন।", inv_date:"তারিখ", inv_cust:"গ্রাহক", inv_item:"পণ্য"
 },
 en:{
  search:"Search products or models...",
@@ -508,7 +517,8 @@ en:{
  t_added:"Added to cart", t_copied:"Code copied: offer20", t_invalid:"Enter your name, a valid mobile number (01XXXXXXXXX) and address",
  t_ok:no=>`Order placed. Order number ${no}`, t_fail:"Could not send the order. Please try again", t_install:"Use 'Add to Home screen' from your browser menu",
  t_trk_need:"Enter the order number and mobile number.", t_trk_none:"No order found. Please check the details.", t_trk_wait:"Searching...", t_trk_off:"Tracking is not connected yet.", status:"Status",
- s_pending:"Pending", s_confirmed:"Confirmed", s_shipped:"Handed to courier", s_delivered:"Delivered", s_cancelled:"Cancelled"
+ s_pending:"Pending", s_confirmed:"Confirmed", s_shipped:"Handed to courier", s_delivered:"Delivered", s_cancelled:"Cancelled",
+ inv_t:"Invoice", inv_print:"Print / Save PDF", inv_keep:"Save your order number and mobile number to track your order.", inv_date:"Date", inv_cust:"Customer", inv_item:"Items"
 }};
 
 /* ---------- products (img: ছবির লিংক বা /images/xxx.jpg বসান) ---------- */
@@ -528,6 +538,7 @@ const TONES=["#ece8e0","#e4e6e7","#e9e4dc","#dfe4e2"];
 /* ---------- state ---------- */
 const $=id=>document.getElementById(id);
 const bn=n=>"৳"+Number(n).toLocaleString("en-US");
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 let lang="bn", activeCat="all", query="", cart=[], orderItems=[];
 try{ lang=localStorage.getItem("nx_lang")||"bn"; cart=JSON.parse(localStorage.getItem("nx_cart")||"[]") }catch(e){}
 const T=(k,...a)=>{const v=(I18N[lang][k]??I18N.bn[k]??k);return typeof v==="function"?v(...a):v};
@@ -621,10 +632,36 @@ async function submitOrder(){
   try{
     if(window.NX_DB) await window.NX_DB.saveOrder(data);
     closeAll();toast(T("t_ok",orderNo));
+    showInvoice(data); /* অর্ডার সফল হলে ইনভয়েস দেখাবে */
     if(orderItems.length>1||cart.length===orderItems.length){cart=[];persist()}
     $("oName").value=$("oPhone").value=$("oAddr").value=$("oPromo").value="";
   }catch(e){console.error(e);toast(T("t_fail"))}
   btn.disabled=false;btn.style.opacity=1;
+}
+
+/* ---------- invoice ---------- */
+function showInvoice(d){
+  const dt=new Date().toLocaleString(lang==="bn"?"bn-BD":"en-GB");
+  $("invBody").innerHTML=
+    `<div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:12px">
+       <b style="font-size:20px">NexHub</b><b style="font-size:17px">${esc(d.orderNo)}</b></div>
+     <div style="font-size:13.5px;color:var(--mute);line-height:1.7;margin-bottom:14px">
+       ${T("inv_date")}: ${esc(dt)}<br>${T("inv_cust")}: ${esc(d.name)}<br>${esc(d.phone)}<br>${esc(d.address)}</div>
+     <div style="border-top:1px solid var(--stone);border-bottom:1px solid var(--stone);padding:10px 0;font-size:14px">
+       ${d.items.map(i=>`<div style="display:flex;justify-content:space-between;gap:12px;padding:5px 0"><span>${esc(i.name)} × ${i.qty}</span><b style="white-space:nowrap">${bn(i.price*i.qty)}</b></div>`).join("")}
+     </div>
+     ${d.promo?`<div style="font-size:13px;color:var(--mute);margin-top:8px">Promo: ${esc(d.promo)}</div>`:""}
+     <div class="sum" style="margin-top:14px;margin-bottom:0"><span>${T("total")}</span><b>${bn(d.total)}</b></div>
+     <p class="note" style="margin-top:8px">${T("cod")}</p>`;
+  openModal("invoice");
+}
+function printInvoice(){
+  const w=window.open("","_blank");
+  if(!w){toast(T("t_fail"));return}
+  w.document.write(`<!DOCTYPE html><html><head><meta charset="utf-8"><title>Invoice</title>
+    <style>body{font-family:'Hind Siliguri',Inter,sans-serif;padding:24px;max-width:520px;margin:auto;color:#14161b}
+    .sum{display:flex;justify-content:space-between}.note{font-size:12px;color:#767268}</style></head><body>${$("invBody").innerHTML}</body></html>`);
+  w.document.close();w.focus();setTimeout(()=>w.print(),300);
 }
 
 /* ---------- tracking ---------- */
@@ -635,7 +672,7 @@ async function trackOrder(){
   out.textContent=T("t_trk_wait");
   try{
     const r=await window.NX_DB.findOrder(o.startsWith("#")?o:"#"+o,p);
-    out.innerHTML=r?`<div class="row" style="border:0;padding:0"><svg><use href="#i-truck"/></svg><div><h4>${T("status")} — ${r.orderNo}</h4><b>${T("s_"+(r.status||"pending"))}</b></div></div>`
+    out.innerHTML=r?`<div class="row" style="border:0;padding:0"><svg><use href="#i-truck"/></svg><div><h4>${T("status")} — ${esc(r.orderNo)}</h4><b>${T("s_"+(r.status||"pending"))}</b></div></div>`
                    :`<span style="color:var(--err)">${T("t_trk_none")}</span>`;
   }catch(e){console.error(e);out.textContent=T("t_trk_none")}
 }
@@ -667,7 +704,7 @@ setLang(lang);
 ===================================================== -->
 <script type="module">
 import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-import {getFirestore,collection,addDoc,getDocs,query,where,limit,orderBy,serverTimestamp}
+import {getFirestore,collection,doc,setDoc,getDoc,getDocs,serverTimestamp}
   from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
 const firebaseConfig = {
@@ -682,12 +719,14 @@ const firebaseConfig = {
 if(firebaseConfig.apiKey!=="YOUR_API_KEY"){
   const db=getFirestore(initializeApp(firebaseConfig));
   window.NX_DB={
-    /* অর্ডার সেভ: collection "orders" */
-    async saveOrder(d){ await addDoc(collection(db,"orders"),{...d,createdAt:serverTimestamp()}) },
-    /* ট্র্যাকিং: অর্ডার নম্বর + ফোন মিললে স্ট্যাটাস */
+    /* অর্ডার সেভ: collection "orders", ডকুমেন্ট ID = অর্ডারনম্বর_ফোন (লগইন লাগবে না) */
+    async saveOrder(d){
+      await setDoc(doc(db,"orders",d.orderNo+"_"+d.phone),{...d,createdAt:serverTimestamp()});
+    },
+    /* ট্র্যাকিং: অর্ডার নম্বর + ফোন মিললে অর্ডার দেখাবে */
     async findOrder(orderNo,phone){
-      const s=await getDocs(query(collection(db,"orders"),where("orderNo","==",orderNo),where("phone","==",phone),limit(1)));
-      return s.empty?null:s.docs[0].data();
+      const s=await getDoc(doc(db,"orders",orderNo+"_"+phone));
+      return s.exists()?s.data():null;
     }
   };
   /* পণ্য: collection "products" (ফিল্ড: id,name,cat,price,old,stock,tags[],img) — খালি থাকলে ডিফল্ট তালিকা দেখাবে */
@@ -775,4 +814,4 @@ if(location.hash==="#admin") openDrawer("admin");
 </script>
 
 </body>
-      </html>
+</html>
