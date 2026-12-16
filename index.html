@@ -812,73 +812,44 @@ if(LOGO) document.querySelectorAll(".mono").forEach(m=>m.innerHTML=`<img src="${
 openMore=()=>openModal("contact");
 if(location.hash==="#admin") openDrawer("admin");
 </script>
-<!-- ===== প্রোডাক্ট পেজ: index.html এ </body> এর ঠিক আগে পেস্ট করুন ===== -->
-<style>
-#pp{position:fixed;inset:0;z-index:60;background:#fff;overflow-y:auto;display:none;padding-bottom:110px}
-#pp.open{display:block}
-#pp .in{max-width:620px;margin:0 auto;padding:14px 18px}
-#pp .hero-img{aspect-ratio:1;background:#f1f5f9;border-radius:20px;overflow:hidden;display:grid;place-items:center}
-#pp img{width:100%;height:100%;object-fit:cover}
-#pp h2{font-size:21px;line-height:1.35;margin:16px 0 6px}
-#pp .pr{font-size:26px;font-weight:700;color:#0369a1}
-#pp .pr s{font-size:15px;color:#94a3b8;margin-left:8px}
-#pp .desc{white-space:pre-line;color:#475569;margin:12px 0}
-#pp .two{display:flex;gap:10px;margin:16px 0}
-#pp .two .btn{flex:1}
-#pp .rel{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-#pp .rel a{text-decoration:none;font-size:13.5px;border:1px solid #e8edf3;border-radius:16px;overflow:hidden}
-#pp .rel div{aspect-ratio:1;background:#f1f5f9}
-#pp .rel span{display:block;padding:8px 10px}
-#modal-order.inline{position:static;transform:none;opacity:1;pointer-events:auto;width:100%;max-height:none;border:1px solid #e8edf3;margin:0 0 20px;z-index:auto}
-#modal-order.inline .x{display:none}
-.card .thumb,.card .name{cursor:pointer}
-</style>
-<div id="pp"><div class="in"></div></div>
-<script>
-(()=>{
-const pp=$("pp"), form=$("modal-order"), baseOpen=openOrder, baseInv=showInvoice;
-let wantOrder=false;
-const restore=()=>{form.classList.remove("inline");document.body.appendChild(form)};
-openOrder=()=>{restore();baseOpen()};
-showInvoice=d=>{restore();baseInv(d)};
-const img=p=>p.img?`<img src="${esc(p.img)}" alt="">`:"NH";
-
-function inlineForm(id){
-  orderItems=[{id,q:1}];baseOpen();
-  form.classList.remove("open");$("scrim").classList.remove("show");
-  form.classList.add("inline");$("ppForm").appendChild(form);
-  form.scrollIntoView({behavior:"smooth"});
-}
-function render(){
-  const m=location.hash.match(/^#p=(\d+)/), p=m&&pid(+m[1]);
-  restore();
-  if(!p){pp.classList.remove("open");return}
-  const bnl=lang==="bn";
-  const rel=(p.related||[]).map(pid).filter(Boolean);
-  pp.firstChild.innerHTML=`<button class="btn" onclick="history.back()">← ${bnl?"ফিরে যান":"Back"}</button>
-  <div class="hero-img">${img(p)}</div><h2>${esc(p.name)}</h2>
-  <div class="pr">${bn(p.price)}${p.old?`<s>${bn(p.old)}</s>`:""}</div>
-  <p class="desc">${esc(p.desc||"")}</p>
-  <div class="two"><button class="btn line" onclick="addCart(${p.id})">${T("add_cart")}</button>
-  <button class="btn dark" id="ppBuy">${T("order_now")}</button></div>
-  <div id="ppForm"></div>
-  ${rel.length?`<h2>${bnl?"আরও দেখুন":"You may also like"}</h2><div class="rel">${rel.map(r=>`<a href="#p=${r.id}"><div>${img(r)}</div><span>${esc(r.name)}<br><b>${bn(r.price)}</b></span></a>`).join("")}</div>`:""}`;
-  pp.classList.add("open");pp.scrollTop=0;
-  $("ppBuy").onclick=()=>inlineForm(p.id);
-  if(wantOrder){wantOrder=false;inlineForm(p.id)}
-}
-const go=id=>{if(location.hash==="#p="+id)render();else location.hash="p="+id};
-orderNow=id=>{wantOrder=true;go(id)};
-$("grid").addEventListener("click",e=>{
-  if(!e.target.closest(".thumb,.name"))return;
-  go(+e.target.closest(".card").querySelector(".ord").getAttribute("onclick").match(/\d+/)[0]);
-});
-addEventListener("hashchange",render);
-addEventListener("nx-products",render);
-$("drawer-admin").remove();
-if(location.hash==="#admin")location.replace("admin/");
-render();
-})();
+<!-- index.html এর একদম শেষে </body> এর আগে পেস্ট করুন -->
+<script type="module">
+import {getApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import {getFirestore,doc,getDoc} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+try{
+  const S=(await getDoc(doc(getFirestore(getApp()),"settings","shop"))).data();
+  if(S){
+    for(const n of S.cats||[]){CATS.push(n);for(const l of["bn","en"])I18N[l]["c_"+n]=I18N[l]["k_"+n]=n}
+    if(S.notice)I18N.bn.n1=I18N.en.n1=esc(S.notice);
+    if(S.policy?.length)document.querySelector(".polist").innerHTML=S.policy.map(t=>`<li>${esc(t)}</li>`).join("");
+    if(S.banner){const h=$("home");h.classList.add("has-banner");h.innerHTML=`<img src="${esc(S.banner)}" alt="NexHub offer">`}
+    const base=orderTotal;
+    window.orderTotal=()=>{
+      const t=base(),code=$("oPromo").value.trim().toLowerCase();
+      const c=(S.coupons||[]).find(x=>x.code.toLowerCase()===code);
+      return t-Math.round(t*(c?.pct||0)/100)+(S.delivery||0);
+    };
+    const refresh=()=>{$("oTotal").textContent=bn(orderTotal());const em=document.querySelector("#orderPick em");if(em)em.textContent=bn(orderTotal())};
+    $("oPromo").addEventListener("input",refresh);
+    if(S.delivery){I18N.bn.cod="ক্যাশ অন ডেলিভারি — ডেলিভারি চার্জ সহ";I18N.en.cod="Cash on delivery — delivery charge included"}
+    setLang(lang);
+    const all=q=>document.querySelectorAll(q);
+    if(S.sname)all(".brand b").forEach(e=>e.textContent=S.sname);
+    if(S.phone){all('a[href^="tel:"]').forEach(e=>{e.href="tel:"+S.phone;e.textContent=S.phone});all('a[href*="wa.me"]').forEach(e=>e.href="https://wa.me/88"+S.phone)}
+    if(S.email)all('a[href^="mailto:"]').forEach(e=>{e.href="mailto:"+S.email;e.textContent=S.email});
+    const rows=all("#modal-contact .row div"),fr=all("#footer .fr");
+    if(S.address)for(const e of[rows[0],fr[0].querySelector("span")])e.lastChild.textContent=S.address;
+    if(S.hours){rows[3].lastChild.textContent=S.hours;fr[3].querySelector("span").lastChild.textContent=": "+S.hours}
+    if(S.fb?.startsWith("https://"))all("#modal-contact a.line, .social a:first-child").forEach(e=>e.href=S.fb);
+    const pay=[S.bkash&&"বিকাশ: "+S.bkash,S.nagad&&"নগদ: "+S.nagad].filter(Boolean).join(", ");
+    if(pay&&window.NX_DB){
+      $("oPromo").closest("label").insertAdjacentHTML("afterend",`<label class="field">${esc(pay)}<input id="oTrx" placeholder="TrxID (আগে পেমেন্ট করলে)"></label>`);
+      const save=NX_DB.saveOrder;
+      NX_DB.saveOrder=async d=>{await save({...d,trx:$("oTrx").value.trim()});$("oTrx").value=""};
+    }
+    if($("modal-order").matches(".open,.inline"))refresh();
+  }
+}catch(e){console.warn("settings load skipped",e)}
 </script>
 </body>
 </html>
