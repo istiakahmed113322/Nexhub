@@ -984,5 +984,22 @@ addEventListener("hashchange",pgRoute);
 addEventListener("nx-products",()=>setTimeout(pgRoute,0));
 pgRoute();
 </script>
+<style>
+.dvl{font-size:13px;color:#b9b4a6}
+.dvl a{color:#fff;font-weight:600;text-decoration:none;border-bottom:1px solid rgba(255,255,255,.4)}
+</style>
+<script>
+(()=>{
+  const c=document.querySelector("footer .copy");if(!c)return;
+  c.firstElementChild.innerHTML="Copyright © 2026 NexHub। All Rights Reserved.";
+  const d=c.querySelector(".dev");
+  if(d){
+    const s=document.createElement("span");
+    s.className="dvl";
+    s.innerHTML='Developed by <a href="https://wa.me/8801797003025" target="_blank" rel="noopener">Istiak Ahmed</a>';
+    d.replaceWith(s);
+  }
+})();
+</script>
 </body>
 </html>
