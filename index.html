@@ -1173,5 +1173,40 @@ w.onclick=()=>open(document.querySelector("#modal-contact a.btn.dark").href,"_bl
 setLang(lang);pgRoute();
 })();
 </script>
+<style>
+/* আইল্যান্ড মেনু */
+.nav{left:12px;right:12px;bottom:calc(10px + env(safe-area-inset-bottom));
+  max-width:460px;margin:0 auto;padding:8px 6px;
+  border:1px solid var(--stone2);border-radius:99px;
+  background:rgba(253,249,242,.72);
+  -webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);
+  box-shadow:0 12px 28px -12px rgba(13,27,46,.45)}
+.nav button{flex:1;min-width:0}
+.nav .badge{right:calc(50% - 22px)}
+
+/* আলাদা গোল WhatsApp */
+.gc-float{position:fixed;right:16px;bottom:calc(88px + env(safe-area-inset-bottom));z-index:46;
+  width:56px;height:56px;border-radius:50%;display:grid;place-items:center;
+  font-size:28px;color:#047857;background:rgba(255,255,255,.35);
+  border:1px solid rgba(4,120,87,.4);
+  -webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);
+  box-shadow:0 8px 20px -10px rgba(13,27,46,.45)}
+.gc-float span{display:none}
+
+/* পেজের নিচের ফাঁকা জায়গা ঠিক করা */
+body{padding-bottom:0}
+footer{padding-bottom:calc(104px + env(safe-area-inset-bottom))}
+#pg{bottom:0}
+.pgb{padding-bottom:calc(160px + env(safe-area-inset-bottom))}
+</style>
+<script>
+(()=>{
+  const w=document.querySelector(".nav .gc-wa");
+  if(!w)return;
+  w.className="gc-float";
+  w.setAttribute("aria-label","WhatsApp");
+  document.body.appendChild(w);
+})();
+</script>
 </body>
 </html>
