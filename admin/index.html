@@ -66,6 +66,37 @@ td{padding:12px;border-top:1px solid #f1f5f9;font-size:14px;vertical-align:middl
 .soc input{background:#fff}
 .pv{width:100%;border-radius:16px;margin-top:8px}
 .sticky{position:sticky;bottom:14px;width:100%;box-shadow:0 10px 24px -10px rgba(2,132,199,.7);padding:15px}
+/* download modal */
+#dm{position:fixed;inset:0;z-index:60;background:rgba(15,23,42,.55);backdrop-filter:blur(4px);display:grid;place-items:center;padding:14px}
+.dm{background:#fff;border-radius:32px;width:100%;max-width:460px;max-height:94vh;overflow-y:auto;box-shadow:0 30px 60px -20px rgba(0,0,0,.6)}
+.dh{background:linear-gradient(135deg,#0f172a,#0c4a6e);color:#fff;padding:22px 20px 18px;position:relative}
+.dx{position:absolute;top:14px;right:14px;width:34px;height:34px;padding:0;background:none;color:#94a3b8;font-size:20px}
+.dt{display:flex;gap:14px;align-items:center;padding-right:30px}
+.di{width:64px;height:64px;border-radius:20px;background:linear-gradient(135deg,#0ea5e9,#4f35d8);display:grid;place-items:center;font-size:30px;flex:none}
+.dt h3{font-size:20px;font-weight:500;line-height:1.3}.dt h3 b{font-weight:700}
+.bd{display:inline-block;font-size:11px;font-weight:500;padding:2px 10px;border-radius:99px;background:rgba(56,189,248,.15);color:#38bdf8;border:1px solid rgba(56,189,248,.4);vertical-align:middle}
+.dt p{font-size:13px;color:#cbd5e1;margin-top:4px}
+.dc{margin-top:16px;padding-top:14px;border-top:1px solid rgba(255,255,255,.12)}
+.dc span{display:inline-block;background:rgba(56,189,248,.15);color:#7dd3fc;font-weight:600;font-size:14px;padding:8px 14px;border-radius:12px}
+.dbd{padding:16px 16px 6px}
+.tabs{display:flex;gap:4px;background:#f1f5f9;border-radius:18px;padding:6px}
+.tabs button{flex:1;padding:11px 4px;background:none;color:var(--mute);font-weight:600;font-size:13.5px;border-radius:14px}
+.tabs button.on{background:#fff;color:var(--ink);box-shadow:0 2px 8px -2px rgba(15,23,42,.2)}
+.pn{border:1px solid var(--line);background:#f8fafc;border-radius:22px;padding:18px;margin-top:14px}
+.pn h5{font-size:16px;margin-bottom:12px}
+.pn p{font-size:14px;line-height:1.7;color:#334155;margin-bottom:8px}
+.dlb{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;margin-top:12px;padding:14px;border-radius:14px;font-weight:700;text-decoration:none;font-size:15px;cursor:pointer;border:1px solid var(--line);background:#fff;color:var(--ink)}
+.dlb.apk{background:linear-gradient(100deg,#059669,#047857);color:#fff;border:0;box-shadow:0 10px 24px -12px rgba(5,150,105,.8)}
+.dlb.alt{background:#fff}
+.lk{border:1px solid var(--line);border-radius:22px;padding:16px;margin-top:14px}
+.lk>b{font-size:14.5px;display:block;margin-bottom:6px}
+.cp{display:flex;gap:10px;align-items:center}
+.cp input{margin:0;background:#fff;flex:1;min-width:0}
+.cp button{flex:none;background:#0f172a;padding:13px 16px}
+.rfr{display:flex;justify-content:space-between;align-items:center;gap:8px;border-top:1px solid var(--line);margin-top:14px;padding:14px 0 6px;font-size:13.5px;color:var(--mute)}
+.rfr .lnk{font-weight:600;white-space:nowrap}
+.df{border-top:1px solid var(--line);padding:14px 20px;text-align:right}
+.df button{padding:13px 26px}
 </style></head><body>
 
 <div id="login"><div class="lc">
@@ -175,6 +206,46 @@ td{padding:12px;border-top:1px solid #f1f5f9;font-size:14px;vertical-align:middl
 <section id="log" hidden></section>
 </main></div>
 
+<div id="dm" hidden><div class="dm">
+ <div class="dh"><button class="dx" id="dmX">✕</button>
+  <div class="dt"><div class="di">💻</div><div><h3>NexHub <b>অ্যাডমিন অ্যাপ</b> <span class="bd">PWA App</span></h3><p>ল্যাপটপ, ডেস্কটপ ও মোবাইলে অ্যাপ হিসেবে ইনস্টল করুন</p></div></div>
+  <div class="dc"><span>🖥 ল্যাপটপ ও মোবাইলে ইনস্টলেশন সহায়িকা</span></div></div>
+ <div class="dbd">
+  <div class="tabs"><button data-tab="pc">💻 ল্যাপটপ / PC</button><button data-tab="and">📱 অ্যান্ড্রয়েড</button><button data-tab="ios">🍏 আইফোন / iOS</button></div>
+
+  <div class="pn" data-pane="pc" hidden>
+   <h5>💻 ল্যাপটপ বা কম্পিউটারে অ্যাপ তৈরির ধাপ:</h5>
+   <p>১. <b>গুগল ক্রোম</b> (Chrome) বা <b>এজ</b> (Edge) ব্রাউজারের অ্যাড্রেস বারের (URL Bar) একদম ডান পাশে থাকা <b>ইনস্টল আইকন</b> এ ক্লিক করুন।</p>
+   <p>২. পপ-আপে "Install" বাটনে চাপলেই ডেস্কটপ ও টাস্কবারে NexHub Admin অ্যাপ উইন্ডো হিসেবে যুক্ত হবে।</p>
+   <p>৩. বিকল্প পদ্ধতি: ব্রাউজারের উপরে ডান পাশে থ্রি-ডট (⋮) মেনু > "Save and share" বা "More tools" > "Create shortcut..." এ ক্লিক করে "Open as window" টিক দিয়ে Create চাপুন।</p>
+   <button class="dlb" id="dmUrl">⬇ ডেস্কটপ শর্টকাট (.url) ডাউনলোড</button>
+  </div>
+
+  <div class="pn" data-pane="and" hidden>
+   <h5>📱 অ্যান্ড্রয়েড মোবাইলে ইনস্টলেশনের ধাপ:</h5>
+   <a class="dlb apk" id="dmApk" href="https://www.mediafire.com/file/zd1d00cyx8dl0bz/nexhub.apk/file" target="_blank" rel="noopener noreferrer">⬇ অ্যান্ড্রয়েড অ্যাপ (APK) ডাউনলোড করুন</a>
+   <p style="margin-top:14px">১. উপরের বাটনে ক্লিক করে <b>nexhub.apk</b> ফাইলটি ডাউনলোড করুন।</p>
+   <p>২. ডাউনলোড শেষে ফাইলটি ওপেন করুন। প্রয়োজন হলে "Install unknown apps" / "অজানা উৎস থেকে ইনস্টল" অনুমতি দিন।</p>
+   <p>৩. "Install" চাপুন। ইনস্টল শেষে হোমস্ক্রিনে অ্যাপ আইকন তৈরি হয়ে যাবে।</p>
+   <p style="color:var(--mute);font-size:13px;margin-top:10px">অথবা APK ছাড়া: Chrome-এ লিঙ্কটি খুলে থ্রি-ডট (⋮) মেনু থেকে "Install app" বা "Add to Home screen" নির্বাচন করুন।</p>
+   <button class="dlb alt" id="dmPwa">⚡ ব্রাউজার থেকে সরাসরি ইনস্টল</button>
+  </div>
+
+  <div class="pn" data-pane="ios" hidden>
+   <h5>🍏 আইফোন বা আইপ্যাডে ইনস্টলেশনের ধাপ:</h5>
+   <p>১. আইফোনের Safari (<b>সাফারি</b>) ব্রাউজারে লিঙ্কটি ওপেন করুন।</p>
+   <p>২. নিচে মাঝখানে থাকা Share (<b>শেয়ার</b>) আইকনে চাপ দিন।</p>
+   <p>৩. নিচে স্ক্রল করে "Add to Home Screen" (<b>হোম স্ক্রিনে যোগ করুন</b>) নির্বাচন করুন।</p>
+   <p>৪. উপরে ডান পাশে "Add" চাপলেই আপনার আইফোনে অ্যাপ যুক্ত হবে।</p>
+  </div>
+
+  <div class="lk"><b>এডমিন অ্যাপ লিঙ্ক (অন্য ডিভাইস বা ল্যাপটপে ওপেন করতে):</b>
+   <div class="cp"><input id="dmLink" readonly><button id="dmCopy">📋 কপি লিঙ্ক</button></div></div>
+  <div class="rfr"><span>পুরানো ক্যাশ বা আপডেট না দেখা গেলে:</span><button class="lnk" id="dmRf">⟳ ক্যাশ রিফ্রেশ করুন</button></div>
+ </div>
+ <div class="df"><button class="ghost" id="dmClose">বন্ধ করুন</button></div>
+</div></div>
+
 <script type="module">
 import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import {getAuth,signInWithEmailAndPassword,onAuthStateChanged,signOut} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
@@ -214,7 +285,26 @@ nav.onclick=run(async e=>{
 });
 $("rf").onclick=run(async()=>{await orders();await products()});
 let deferred;addEventListener("beforeinstallprompt",e=>{e.preventDefault();deferred=e});
-$("dl").onclick=$("dl0").onclick=()=>deferred?deferred.prompt():alert("Chrome মেনু (⋮) থেকে Add to Home screen চাপুন");
+/* ---- app download modal ---- */
+const dm=$("dm"),AL=location.origin+location.pathname;
+const tab=n=>{for(const b of dm.querySelectorAll("[data-tab]"))b.classList.toggle("on",b.dataset.tab===n);for(const p of dm.querySelectorAll("[data-pane]"))p.hidden=p.dataset.pane!==n};
+const openDm=()=>{const u=navigator.userAgent;$("dmLink").value=AL;tab(/android/i.test(u)?"and":/iphone|ipad|ipod/i.test(u)?"ios":"pc");dm.hidden=false;document.body.style.overflow="hidden"};
+const closeDm=()=>{dm.hidden=true;document.body.style.overflow=""};
+$("dl").onclick=$("dl0").onclick=openDm;
+$("dmX").onclick=$("dmClose").onclick=closeDm;
+dm.onclick=e=>{if(e.target===dm)closeDm()};
+for(const b of dm.querySelectorAll("[data-tab]"))b.onclick=()=>tab(b.dataset.tab);
+$("dmPwa").onclick=()=>deferred?deferred.prompt():alert("Chrome মেনু (⋮) থেকে Install app / Add to Home screen চাপুন");
+$("dmUrl").onclick=()=>{const l=document.createElement("a");l.href=URL.createObjectURL(new Blob(["[InternetShortcut]\r\nURL="+AL+"\r\n"],{type:"application/octet-stream"}));l.download="NexHub-Admin.url";l.click()};
+$("dmCopy").onclick=async()=>{
+  try{await navigator.clipboard.writeText(AL)}catch(e){$("dmLink").select();document.execCommand("copy")}
+  $("dmCopy").textContent="✅ কপি হয়েছে";setTimeout(()=>$("dmCopy").textContent="📋 কপি লিঙ্ক",1800);
+};
+$("dmRf").onclick=run(async()=>{
+  for(const r of await(navigator.serviceWorker?.getRegistrations?.()||[]))await r.unregister();
+  if(window.caches)for(const k of await caches.keys())await caches.delete(k);
+  location.reload();
+});
 $("snd").onclick=()=>{sound=!sound;$("snd").classList.toggle("off",!sound);$("snd").textContent=sound?"🔊":"🔇"};
 $("bell").onclick=()=>{if("Notification" in window)Notification.requestPermission().then(r=>alert(r==="granted"?"নোটিফিকেশন চালু হয়েছে":"নোটিফিকেশন বন্ধ আছে"))};
 function beep(){try{const c=new AudioContext(),o=c.createOscillator();o.connect(c.destination);o.frequency.value=880;o.start();o.stop(c.currentTime+.35)}catch(e){}}
