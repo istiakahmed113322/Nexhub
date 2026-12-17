@@ -465,4 +465,71 @@ $("imp").onclick=run(async()=>{
   for(const[i,[name,cat,price,old=0,g]]of D.entries())await setDoc(doc(db,"products",String(i+1)),{id:i+1,name,cat,price,old,stock:"in",tags:g?["gaming"]:[],img:"",desc:"",related:[]});
   await products();
 });
+</script><!-- ===== NexHub অ্যাডমিন প্যাচ: অ্যাডমিন ফাইলে </body> এর ঠিক আগে পেস্ট করুন ===== -->
+<style>
+#gcPics{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0}
+#gcPics button{width:70px;height:70px;padding:0;background:#f1f5f9 center/cover;position:relative;border:1px solid var(--line)}
+#gcPics button::after{content:"✕";position:absolute;right:3px;top:3px;background:#e11d48;border-radius:99px;width:20px;height:20px;font-size:11px;line-height:20px;color:#fff}
+</style>
+<script type="module">
+import {getApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import {getAuth} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import {getFirestore,collection,doc,getDoc,setDoc,addDoc,serverTimestamp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+const db=getFirestore(getApp()),auth=getAuth(getApp()),$=i=>document.getElementById(i);
+let key=null,old={},extra=[],ready=true;
+
+/* নতুন ঘর */
+const descLabel=$("desc").closest("label");
+descLabel.firstChild.textContent="বিস্তারিত বিবরণ (Details)";
+$("desc").rows=9;
+$("desc").placeholder="সাধারণ লেখা...\n# Key features\n- Touch & talk: লেখায় চাপ দিলে শোনা যায়\n- Rechargeable: বিল্ট-ইন ব্যাটারি";
+descLabel.insertAdjacentHTML("beforebegin",`<div class="row"><label>ব্র্যান্ড<input id="brand"></label><label>প্রোডাক্ট কোড<input id="code" placeholder="NH-105"></label></div>
+<label>ছোট বিবরণ (নামের নিচে দেখাবে)<textarea id="short" rows="3"></textarea></label>`);
+$("img").closest("label").insertAdjacentHTML("afterend",`<label>আরও ছবি (সর্বোচ্চ ৫টি)<input id="more" type="file" accept="image/*" multiple></label><div id="gcPics"></div>
+<label>ভিডিও লিংক<input id="video" placeholder="https://youtube.com/..."></label>`);
+
+const draw=()=>{$("gcPics").innerHTML="";extra.forEach((src,i)=>{const b=document.createElement("button");b.type="button";b.style.backgroundImage=`url("${src.replace(/["\\\n]/g,"")}")`;b.onclick=()=>{extra.splice(i,1);draw()};$("gcPics").append(b)})};
+const fill=d=>{for(const k of["brand","code","short","video"])$(k).value=d[k]||"";extra=(d.images||[]).filter(x=>x!==d.img);$("more").value="";draw()};
+
+/* কোন পণ্য এডিট হচ্ছে */
+$("list").addEventListener("click",async e=>{
+  const k=e.target.closest("button")?.dataset.e;if(!k)return;
+  key=k;old={};ready=false;fill({});
+  try{old=(await getDoc(doc(db,"products",k))).data()||{};if(key===k){fill(old);ready=true}}
+  catch(x){alert("সমস্যা: "+(x.code||x.message))}
+});
+for(const id of["addP","clear"])$(id).addEventListener("click",()=>{key=null;old={};ready=true;fill({})});
+
+const shrink=async f=>{
+  const b=await createImageBitmap(f),k=Math.min(1,700/Math.max(b.width,b.height));
+  const c=document.createElement("canvas");c.width=b.width*k;c.height=b.height*k;
+  c.getContext("2d").drawImage(b,0,0,c.width,c.height);return c.toDataURL("image/jpeg",.7);
+};
+$("more").onchange=async e=>{
+  try{for(const f of[...e.target.files].slice(0,5-extra.length))extra.push(await shrink(f));draw()}
+  catch(x){alert("ছবি নেওয়া যায়নি")}
+  e.target.value="";
+};
+
+/* সেভ */
+$("save").onclick=async()=>{
+  const name=$("name").value.trim(),price=+$("price").value;
+  if(!ready)return alert("পণ্যের তথ্য লোড হচ্ছে, একটু পরে চাপুন");
+  if(!name||!price)return alert("নাম ও দাম দিন");
+  const id=old.id||Date.now(),cat=$("cat").value,qty=$("qty").value===""?null:+$("qty").value,img=$("img").value||extra[0]||"";
+  const data={...old,id,name,price,old:+$("old").value,cat,qty,img,
+    images:[...new Set([img,...extra].filter(Boolean))],
+    desc:$("desc").value,short:$("short").value.trim(),brand:$("brand").value.trim(),code:$("code").value.trim(),video:$("video").value.trim(),
+    active:$("act").checked,stock:qty!==null&&qty<=3?"low":"in",
+    tags:cat==="gaming"?["gaming"]:(old.cat===cat?old.tags||[]:[]),
+    related:[...document.querySelectorAll("#rel :checked")].map(x=>+x.value)};
+  if(JSON.stringify(data).length>900000)return alert("ছবির সাইজ বেশি হয়ে গেছে, ২-১টি ছবি সরান বা লিংক দিন");
+  $("save").disabled=true;
+  try{
+    await setDoc(doc(db,"products",key||String(id)),data);
+    await addDoc(collection(db,"audit"),{t:"প্রোডাক্ট সেভ: "+name,by:auth.currentUser.email,at:serverTimestamp()});
+    alert("সেভ হয়েছে");$("clear").click();$("rf").click();
+  }catch(x){alert("সমস্যা: "+(x.code||x.message))}
+  $("save").disabled=false;
+};
 </script></body></html>
