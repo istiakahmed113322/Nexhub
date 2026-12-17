@@ -889,5 +889,100 @@ try{
   }
 }catch(e){console.warn("settings load skipped",e)}
 </script>
+
+<!-- ===== NexHub patch 2: প্রোডাক্ট ডিটেইল পূর্ণ পেজ ===== -->
+<style>
+#pg{position:fixed;inset:0;z-index:70;background:var(--ivory);overflow-y:auto;display:none}
+#pg.on{display:block}
+.pgh{position:sticky;top:0;z-index:2;display:flex;align-items:center;gap:8px;padding:calc(10px + env(safe-area-inset-top)) 14px 10px;background:#fff;border-bottom:1px solid var(--stone)}
+.pgh button{position:relative;display:flex;align-items:center;gap:7px;padding:10px 14px;border-radius:14px;background:#f1f5f9;font-size:14px;font-weight:500}
+.pgh .bk{margin-right:auto;background:#f0f9ff;border:1px solid #bae6fd;color:#0369a1;font-weight:600}
+.pgh svg{font-size:19px}
+.pgb{max-width:720px;margin:0 auto;padding:14px 14px 48px}
+.pgc{background:#fff;border-radius:26px;padding:14px;border:1px solid var(--stone);box-shadow:var(--soft)}
+.pgm{aspect-ratio:1/1;border-radius:20px;border:1px solid var(--stone)}
+.pgm img{object-fit:contain!important;background:#fff}
+.pgi{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0}
+.pgi div{display:flex;gap:10px;padding:12px;border-radius:16px;background:#eff6ff;border:1px solid #dbeafe;font-size:12.5px;line-height:1.4;color:#475569}
+.pgi div+div{background:#ecfdf5;border-color:#a7f3d0}
+.pgi b{display:block;font-size:13.5px;color:#0f172a}
+.pgi svg{font-size:24px;color:#0284c7;margin-top:2px}.pgi div+div svg{color:#059669}
+.pgchip{display:inline-block;padding:7px 14px;border-radius:99px;background:#e0f2fe;color:#0369a1;font-size:13px;font-weight:600}
+.pgn{font-size:21px;line-height:1.35;margin:12px 0}
+.pgp{padding:16px;border-radius:18px;background:#f8fafc;border:1px solid var(--stone);display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
+.pgp b{font-size:30px;color:#e11d48}.pgp s{color:#94a3b8}.pgp em{font-style:normal;background:#e11d48;color:#fff;border-radius:99px;padding:2px 10px;font-size:13px}
+.pgq{display:flex;align-items:center;gap:14px;margin:16px 0}
+.pgq .qb{display:flex;align-items:center;border:1px solid var(--stone2);border-radius:14px;overflow:hidden}
+.pgq .qb button{width:44px;height:44px;font-size:20px}
+.pgq .qb span{min-width:40px;text-align:center;font-weight:600}
+.pgbtn{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;height:54px;margin-top:12px;border-radius:16px;font-weight:700;font-size:16px;color:#fff;text-decoration:none}
+.pgbtn.buy{background:linear-gradient(100deg,#e8003d,#f54a00)}.pgbtn.add{background:#0284c7}
+.pgbtn.tel{background:#f1f5f9;color:#0f172a;height:46px;font-weight:500;font-size:14.5px}
+.pgbtn.wa{background:#ecfdf5;color:#047857;border:1px solid #a7f3d0;height:46px;font-weight:600;font-size:14.5px}
+.pgd{margin-top:24px;padding-top:20px;border-top:1px solid var(--stone)}
+.pgd h4{font-size:17px;margin-bottom:12px}
+.pgd p{padding:16px;border-radius:18px;background:#f8fafc;border:1px solid var(--stone);font-size:14.5px;line-height:1.8;color:#475569;white-space:pre-line}
+.pgr{margin:30px 0 16px;font-size:20px}
+</style>
+<script>
+const PG=document.createElement("div");PG.id="pg";document.body.appendChild(PG);
+let pgQ=1,pgApp=false;
+function openProduct(id){pgApp=true;location.hash="p"+id}
+function pgBack(){pgApp?(pgApp=false,history.back()):(location.hash="")}
+function pgHide(){PG.classList.remove("on");document.body.style.overflow=""}
+function pgChg(d){pgQ=Math.max(1,pgQ+d);$("pgQty").textContent=pgQ;const p=pid(pgId);$("pgTot").textContent=bn(p.price*pgQ)}
+function pgBuy(id){orderItems=[{id,q:pgQ}];openOrder()}
+function pgAdd(id){const f=cart.find(x=>x.id===id);f?f.q+=pgQ:cart.push({id,q:pgQ});persist();toast(T("t_added"))}
+async function pgShare(){const u=location.href;try{if(navigator.share)await navigator.share({title:document.title,url:u});else{await navigator.clipboard.writeText(u);toast(lang==="bn"?"লিংক কপি হয়েছে":"Link copied")}}catch(e){}}
+let pgId=0;
+function pgRender(p){
+  closeAll();pgId=p.id;pgQ=1;
+  const b=lang==="bn",pct=p.old>p.price?Math.round((p.old-p.price)/p.old*100):0;
+  const tel=document.querySelector('a[href^="tel:"]')?.href||"#",wa=document.querySelector("#modal-contact a.btn.dark")?.href||"#";
+  const ph=(tel.replace("tel:","")||"");
+  const rel=(p.related||[]).map(x=>PRODUCTS.find(y=>y.id===x)).filter(Boolean);
+  const more=(rel.length?rel:PRODUCTS.filter(x=>x.id!==p.id).sort((x,y)=>(y.cat===p.cat)-(x.cat===p.cat))).slice(0,4);
+  PG.innerHTML=`
+  <div class="pgh">
+    <button class="bk" onclick="pgBack()"><svg><use href="#i-x"/></svg>${b?"হোমে ফিরুন":"Back to home"}</button>
+    <button onclick="pgShare()">${b?"শেয়ার":"Share"}</button>
+    <button onclick="openDrawer('cart')" aria-label="Cart"><svg><use href="#i-bag"/></svg><span class="badge cc2" data-n="0"></span></button>
+  </div>
+  <div class="pgb"><div class="pgc">
+    <div class="thumb pgm" style="background:#fff">${thumbInner(p)}<span class="stock ${p.stock==='low'?'low':''}"><i></i>${p.stock==='low'?T('low'):T('in_stock')}</span>${pct?`<span class="tag">-${pct}% ${T('disc')}</span>`:''}</div>
+    <div class="pgi">
+      <div><svg><use href="#i-truck"/></svg><span><b>${b?"দ্রুত ডেলিভারি":"Fast delivery"}</b>${b?"ঢাকায় ২৪-৪৮ ঘণ্টা, সারাদেশে ২-৩ দিন":"24–48h in Dhaka, 2–3 days nationwide"}</span></div>
+      <div><svg><use href="#i-shield"/></svg><span><b>${b?"১০০% ক্যাশ অন ডেলিভারি":"100% cash on delivery"}</b>${b?"পণ্য দেখে মূল্য পরিশোধ করুন":"Pay after you see the product"}</span></div>
+    </div>
+    <span class="pgchip">${E(T('k_'+p.cat))}</span>
+    <h1 class="pgn">${E(p.name)}</h1>
+    <div class="pgp"><b>${bn(p.price)}</b>${pct?`<s>${bn(p.old)}</s><em>-${pct}%</em>`:''}</div>
+    <div class="pgq"><span style="font-weight:600">${b?"অর্ডার পরিমাণ":"Quantity"}:</span>
+      <div class="qb"><button onclick="pgChg(-1)">−</button><span id="pgQty">1</span><button onclick="pgChg(1)">+</button></div>
+      <span style="color:#64748b">${b?"মোট":"Total"}: <b id="pgTot" style="color:#0f172a">${bn(p.price)}</b></span></div>
+    <button class="pgbtn buy" onclick="pgBuy(${p.id})">${b?"এখনই অর্ডার করুন":"Buy now"}</button>
+    <button class="pgbtn add" onclick="pgAdd(${p.id})"><svg><use href="#i-bag"/></svg>${b?"কার্টে যোগ করুন":"Add to cart"}</button>
+    <a class="pgbtn tel" href="${E(tel)}"><svg><use href="#i-phone"/></svg>${b?"ফোনে অর্ডার করুন":"Order by phone"}: ${E(ph)}</a>
+    <a class="pgbtn wa" href="${E(wa)}" target="_blank" rel="noopener"><svg><use href="#i-chat"/></svg>${b?"হোয়াটসঅ্যাপে মেসেজ দিন":"Message on WhatsApp"}</a>
+    ${p.desc?`<div class="pgd"><h4>${b?"পণ্যের বিস্তারিত বিবরণ":"Product description"}</h4><p>${E(p.desc)}</p></div>`:''}
+  </div>
+  <h2 class="pgr">${b?"সম্পর্কিত আরও পণ্য":"Related products"}</h2>
+  <div class="grid">${more.map((r,i)=>`<article class="card">
+    <div class="thumb" style="background:${TONES[i%4]};cursor:pointer" onclick="openProduct(${r.id})">${thumbInner(r)}</div>
+    <div class="info"><div class="name" style="cursor:pointer" onclick="openProduct(${r.id})">${E(r.name)}</div>
+    <div class="price"><b>${bn(r.price)}</b></div>
+    <div class="acts"><button class="mini" onclick="addCart(${r.id})"><svg><use href="#i-bag"/></svg></button><button class="ord" onclick="orderNow(${r.id})">${T('order_now')}</button></div></div></article>`).join("")}</div>
+  </div>`;
+  PG.classList.add("on");PG.scrollTop=0;document.body.style.overflow="hidden";renderCart();
+}
+function pgRoute(){
+  const m=location.hash.match(/^#p(\d+)$/);
+  if(!m){pgHide();return}
+  const p=pid(+m[1]);if(p)pgRender(p);
+}
+addEventListener("hashchange",pgRoute);
+addEventListener("nx-products",()=>setTimeout(pgRoute,0));
+pgRoute();
+</script>
 </body>
 </html>
