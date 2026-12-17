@@ -1001,5 +1001,177 @@ pgRoute();
   }
 })();
 </script>
+<!-- ===== NexHub নতুন থিম: index.html এ </body> এর ঠিক আগে পেস্ট করুন ===== -->
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..100,400..800&family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--ivory:#f3ecdf;--paper:#fdf9f2;--ink:#0d1b2e;--night:#0d1b2e;--stone:#e3d9c8;--stone2:#cfc4b1;--mute:#5d6778;--brass:#ff7a00;--brass2:#ffd21f;--or:#ff7a00;--cy:#00a8ec;--ds:1}
+html[lang]{--body:'Archivo','Hind Siliguri',sans-serif;--display:'Archivo','Hind Siliguri',sans-serif;--ds:1}
+.disp,h1,h2,.gc-h{font-stretch:78%}
+.notice{background:var(--ink)}
+.top{background:var(--paper);border:0;box-shadow:0 8px 20px -16px #0d1b2e}
+.bar{gap:4px;height:70px}
+#menuBtn{order:-1;font-size:28px;margin-left:-8px}
+.brand{gap:8px}.mono{border:0;box-shadow:none;background:none;color:var(--or);font-weight:800}
+.brand b{font:800 25px var(--display);font-stretch:75%;text-transform:uppercase;white-space:nowrap}
+.brand b span{color:var(--or)}.brand b span+span{color:var(--cy)}
+.lang,#installBtn,.help,.search{display:none}
+.search.on{display:flex;background:#fff}
+.bar .ibtn[aria-label=Cart]{border:2px solid var(--ink);width:46px;height:44px}
+.menu{left:12px;right:auto;top:68px}
+.hero{background:var(--ink);border-radius:18px;margin-top:16px;box-shadow:none}
+.gc-slide{display:none;position:relative;min-height:185px;padding:24px;align-items:center}
+.gc-slide.on{display:flex}
+.gc-slide h2{font-size:27px;line-height:1.15;max-width:55%;position:relative;z-index:1}
+.gc-slide img{position:absolute;right:0;top:0;width:48%;height:100%;object-fit:cover}
+.gc-dots{position:absolute;bottom:12px;left:0;right:0;display:flex;justify-content:center;gap:9px}
+.gc-dots i{width:8px;height:8px;border-radius:9px;background:#fff7}.gc-dots i.on{width:28px;background:#fff}
+.gc-deals{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px}
+.gc-deal{display:flex;gap:10px;align-items:center;padding:12px;border:1px solid var(--stone);border-radius:18px;background:var(--paper);text-align:left;min-width:0}
+.gc-deal .gc-pic{width:58px;height:66px;flex:none;border-radius:10px}
+.gc-deal div:last-child{min-width:0;font-size:13px}
+.gc-deal em{font-style:normal;background:var(--brass2);border-radius:6px;padding:1px 6px;font-weight:700}
+.gc-deal span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:600}
+.gc-deal b{font-size:19px}
+.head{justify-content:space-between}.head h2{font-size:32px;font-weight:800}
+.tabs{gap:6px;border-bottom:2px solid var(--ink);padding-bottom:0}
+.tab{border:0;border-radius:10px 10px 0 0;background:var(--paper);padding:15px 22px;font-weight:600}
+.tab.on{background:var(--ink);color:#fff}.tab small{margin-left:8px;font-size:14px;font-weight:700}.tab.on small{color:var(--brass2)}
+.gc-sort{display:block;width:100%;margin:0 0 16px;padding:14px;border:1px solid var(--ink);border-radius:12px;font-weight:700;text-align:center;background:transparent}
+.grid{gap:0;border-left:1px solid var(--stone);border-top:1px solid var(--stone)}
+@media(min-width:760px){.grid{gap:0}}
+.card{border:0;border-right:1px solid var(--stone);border-bottom:1px solid var(--stone);border-radius:0;box-shadow:none;background:var(--paper);min-width:0}
+.gc-pic{position:relative;aspect-ratio:1;display:grid;place-items:center;overflow:hidden;background:#e9e6df}
+.gc-pic img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.gc-media{padding:14px 14px 10px;border-bottom:1px solid var(--stone);position:relative;cursor:pointer}
+.gc-off{position:absolute;right:8px;top:8px;width:50px;height:50px;border-radius:50%;background:var(--or);display:grid;place-items:center;font-weight:800;z-index:1}
+.gc-info{padding:12px;display:flex;flex-direction:column;flex:1}
+.gc-code{font-size:12px;font-weight:700;color:#0369a1;letter-spacing:.06em}.gc-code span{color:var(--mute);margin-left:8px}
+.gc-name{font-weight:600;font-size:14.5px;line-height:1.35;height:40px;overflow:hidden;margin:5px 0 8px;cursor:pointer}
+.gc-row{display:flex;justify-content:space-between;align-items:flex-end;margin:auto 0 10px;gap:6px}
+.gc-row s{display:block;font-size:13px;color:var(--mute)}
+.gc-price{display:inline-block;background:var(--brass2);border-radius:6px;padding:2px 10px;font-size:20px;font-weight:800;font-stretch:80%;transform:rotate(-2deg)}
+.gc-cart{width:44px;height:44px;flex:none;border-radius:10px;background:var(--ink);color:#fff;display:grid;place-items:center;font-size:21px}
+.gc-btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:48px;border-radius:11px;background:var(--or);font-weight:700;text-decoration:none}
+.gc-btn.dk{background:var(--ink);color:#fff}.gc-btn.ln2{background:none;border:1px solid var(--ink);font-size:13.5px}
+.btn.dark{background:var(--or);color:var(--ink)}
+.assure div{background:var(--paper)!important}
+.nav{background:var(--paper)}.nav button.on{color:var(--ink)}.nav button.on::before{display:none}.nav .gc-wa{color:#047857}
+#pg{z-index:45;bottom:calc(66px + env(safe-area-inset-bottom));background:var(--ivory)}
+.pgb{padding-top:14px}
+.gc-crumb{font-size:14px;color:var(--mute);margin-bottom:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gc-box{background:var(--paper);border:1px solid var(--stone);border-radius:16px;padding:14px;position:relative}
+.gc-num{position:absolute;left:24px;bottom:24px;background:var(--ink);color:#fff;border-radius:6px;padding:2px 9px;font-size:13px}
+.gc-thumbs{display:flex;gap:10px;overflow-x:auto;margin:14px 0 20px}
+.gc-thumbs>*{width:56px;height:56px;flex:none;border:2px solid var(--stone);border-radius:10px;overflow:hidden;display:grid;place-items:center;font-size:11px;font-weight:700}
+.gc-thumbs .on{border-color:var(--ink)}.gc-thumbs img{width:100%;height:100%;object-fit:cover}
+.gc-h{font-size:29px;line-height:1.15;margin:8px 0 12px}
+.gc-short{color:#424d60;line-height:1.7;margin-bottom:20px}
+.gc-buy{border:2px solid var(--ink);border-radius:14px;padding:22px;background:var(--paper)}
+.gc-buy .gc-price{font-size:36px;margin-right:16px}
+.gc-ok{color:#047857;font-weight:700;margin:14px 0}
+.gc-two{display:grid;grid-template-columns:1fr 1.7fr;gap:10px;margin-bottom:10px}.gc-two.eq{grid-template-columns:1fr 1fr;margin-top:10px}
+.gc-qty{display:flex;justify-content:space-around;align-items:center;border:2px solid var(--ink);border-radius:11px;font-weight:700;font-size:18px}
+.gc-qty button{width:36px;height:44px;font-size:22px}
+.gc-pts{list-style:none;border-top:1px solid var(--stone);margin-top:18px;padding-top:14px;font-size:14px;line-height:2.2}
+.gc-det{margin-top:34px;line-height:1.75;color:#424d60}
+.gc-det h3{color:var(--ink);font-size:24px;border-bottom:2px solid var(--ink);padding-bottom:8px;margin-bottom:14px}
+.gc-det h4{color:var(--ink);font-size:19px;margin:20px 0 8px}
+.gc-det p{margin-bottom:10px}.gc-det ul{padding-left:18px}.gc-det li{margin-bottom:8px}.gc-det li::marker{color:var(--or);content:"▪  "}
+</style>
+<script>
+(()=>{
+const L=(b,e)=>lang==="bn"?b:e;
+const off=p=>p.old>p.price?Math.round((p.old-p.price)/p.old*100):0;
+const code=p=>E(p.code||"NH-"+(100+p.id));
+const pic=(p,src=p.img)=>`<div class="gc-pic"><b style="opacity:.15;font-size:40px">NH</b>${src?`<img src="${E(src)}" alt="${E(p.name)}">`:""}</div>`;
+const card=p=>`<article class="card"><div class="gc-media" onclick="openProduct(${p.id})">${pic(p)}${off(p)?`<span class="gc-off">−${off(p)}%</span>`:""}</div>
+<div class="gc-info"><div class="gc-code">${code(p)}<span>${E(p.brand||T('k_'+p.cat))}</span></div><div class="gc-name" onclick="openProduct(${p.id})">${E(p.name)}</div>
+<div class="gc-row"><div>${off(p)?`<s>${bn(p.old)}</s>`:""}<span class="gc-price">${bn(p.price)}</span></div><button class="gc-cart" onclick="addCart(${p.id})" aria-label="Add to cart"><svg><use href="#i-bag"/></svg></button></div>
+<button class="gc-btn" onclick="orderNow(${p.id})">${T('order_now')}</button></div></article>`;
+
+/* সর্ট */
+let sort=0;const names=()=>[L("ফিল্টার ও সর্ট","Filter & sort"),L("দাম: কম থেকে বেশি","Price: low to high"),L("দাম: বেশি থেকে কম","Price: high to low"),L("বেশি ছাড় আগে","Biggest discount")];
+const base=visible;
+visible=()=>{const l=[...base()];if(sort)l.sort((a,b)=>sort===1?a.price-b.price:sort===2?b.price-a.price:off(b)-off(a));return l};
+$("grid").insertAdjacentHTML("beforebegin",'<button class="gc-sort" id="gcSort"></button>');
+$("gcSort").onclick=()=>{sort=(sort+1)%4;renderGrid()};
+
+renderTabs=()=>{const was=activeCat,q=query;query="";
+  const counts=CATS.map(c=>{activeCat=c;return base().length});activeCat=was;query=q;
+  $("tabs").innerHTML=CATS.map((c,i)=>`<button class="tab ${c===was?'on':''}" onclick="setCat('${c}')">${E(T('c_'+c))}<small>${counts[i]}</small></button>`).join("")};
+
+/* স্লাইডার ও ডিল কার্ড */
+$("home").insertAdjacentHTML("afterend",'<div class="gc-deals" id="gcDeals"></div>');
+let slide=0;
+const show=()=>{document.querySelectorAll(".gc-slide").forEach((e,i)=>e.classList.toggle("on",i===slide));document.querySelectorAll(".gc-dots i").forEach((e,i)=>e.classList.toggle("on",i===slide))};
+function home(){
+  const top=[...PRODUCTS].sort((a,b)=>off(b)-off(a));
+  $("gcDeals").innerHTML=top.slice(0,2).map(p=>`<button class="gc-deal" onclick="openProduct(${p.id})">${pic(p)}<div>${off(p)?`<em>−${off(p)}%</em>`:""}<span>${E(p.name)}</span><b>${bn(p.price)}</b></div></button>`).join("");
+  const h=$("home");if(h.classList.contains("has-banner"))return;
+  const t=[L("স্টক ক্লিয়ারেন্স অফার","Stock clearance sale"),L("সারা দেশে ক্যাশ অন ডেলিভারি","Cash on delivery nationwide"),L("প্রোমো কোড offer20","Use code offer20")];
+  h.innerHTML=t.map((x,i)=>`<div class="gc-slide" onclick="document.getElementById('products').scrollIntoView({behavior:'smooth'})"><h2>${x}</h2>${top[i]?.img?`<img src="${E(top[i].img)}" alt="">`:""}</div>`).join("")+'<div class="gc-dots"><i></i><i></i><i></i></div>';
+  show();
+}
+setInterval(()=>{slide=(slide+1)%3;show()},4000);
+
+renderGrid=()=>{const l=visible();$("count").textContent=T("items",l.length);$("gcSort").textContent="⇅  "+names()[sort];
+  $("grid").innerHTML=l.length?l.map(card).join(""):`<div class="empty">${L("কোনো পণ্য পাওয়া যায়নি","No products found")}</div>`;home()};
+
+/* বিস্তারিত: "# " = হেডিং, "- শিরোনাম: লেখা" = বুলেট */
+const details=t=>{let out="",ul=false;
+  String(t).split("\n").forEach(r=>{r=r.trim();if(!r)return;const li=/^[-•*]\s*/.test(r);
+    if(li!==ul){out+=li?"<ul>":"</ul>";ul=li}
+    if(li)out+="<li>"+E(r.replace(/^[-•*]\s*/,"")).replace(/^([^:]{2,60}:)/,'<b style="color:#0d1b2e">$1</b>')+"</li>";
+    else out+=r[0]==="#"?`<h4>${E(r.replace(/^#+\s*/,""))}</h4>`:`<p>${E(r)}</p>`});
+  return out+(ul?"</ul>":"")};
+
+window.gcImg=(el,src)=>{const m=$("gcMain").querySelector(".gc-pic");m.innerHTML=`<img src="${el.firstChild.src}" alt="">`;
+  const all=[...el.parentNode.querySelectorAll("button")];all.forEach(x=>x.classList.toggle("on",x===el));$("gcNum").textContent=(all.indexOf(el)+1)+"/"+all.length};
+
+pgRender=p=>{
+  closeAll();pgId=p.id;pgQ=1;
+  const tel=document.querySelector('a[href^="tel:"]')?.href||"#",wa=document.querySelector("#modal-contact a.btn.dark")?.href||"#";
+  const imgs=(Array.isArray(p.images)&&p.images.length?p.images:[p.img]).filter(Boolean);
+  const short=p.short||String(p.desc||"").split("\n").find(r=>r.trim()&&!/^[#\-•*]/.test(r.trim()))?.split(/(?<=[.।])\s/)[0]||"";
+  const rel=(p.related||[]).map(pid).filter(Boolean);
+  const more=(rel.length?rel:PRODUCTS.filter(x=>x.id!==p.id).sort((a,b)=>(b.cat===p.cat)-(a.cat===p.cat))).slice(0,4);
+  PG.innerHTML=`<div class="pgh"><button onclick="pgBack()" aria-label="Back">←</button><span class="brand" style="margin-right:auto">${document.querySelector(".top .brand").innerHTML}</span><button onclick="pgShare()">${L("শেয়ার","Share")}</button><button onclick="openDrawer('cart')" aria-label="Cart"><svg><use href="#i-bag"/></svg><span class="badge cc2" data-n="0"></span></button></div>
+  <div class="pgb"><div class="gc-crumb"><span onclick="pgBack()">${L("হোম","Home")}</span> › ${E(T('k_'+p.cat))} › <b>${E(p.name)}</b></div>
+  <div class="gc-box" id="gcMain"><span class="gc-code">${code(p)}</span>${pic(p,imgs[0])}${off(p)?`<span class="gc-off">−${off(p)}%</span>`:""}${imgs.length>1?`<span class="gc-num" id="gcNum">1/${imgs.length}</span>`:""}</div>
+  <div class="gc-thumbs">${imgs.length>1?imgs.map((s,i)=>`<button class="${i?'':'on'}" onclick="gcImg(this)"><img src="${E(s)}" alt=""></button>`).join(""):""}${/^https:\/\//.test(p.video||"")?`<a href="${E(p.video)}" target="_blank" rel="noopener">▶ VIDEO</a>`:""}</div>
+  <div class="gc-code">${code(p)}<span>${E(p.brand||T('k_'+p.cat))}</span></div><h1 class="gc-h">${E(p.name)}</h1>${short?`<p class="gc-short">${E(short)}</p>`:""}
+  <div class="gc-buy"><span class="gc-price">${bn(p.price)}</span>${off(p)?`<s>${bn(p.old)}</s><div class="gc-ok">${L("আপনার সাশ্রয়","You save")} ${bn(p.old-p.price)}</div>`:""}
+  <div class="gc-ok">● ${p.stock==='low'?T('low'):T('in_stock')}</div>
+  <div class="gc-two"><div class="gc-qty"><button onclick="pgChg(-1)">−</button><span id="pgQty">1</span><button onclick="pgChg(1)">+</button></div><button class="gc-btn dk" onclick="pgAdd(${p.id})"><svg><use href="#i-bag"/></svg>${L("কার্টে যোগ করুন","Add to cart")}</button></div>
+  <span id="pgTot" hidden></span><button class="gc-btn" onclick="pgBuy(${p.id})">${L("এখনই কিনুন","Buy now")}</button>
+  <div class="gc-two eq"><a class="gc-btn ln2" href="${E(tel)}"><svg><use href="#i-phone"/></svg>${L("কল করে অর্ডার","Call to order")}</a><a class="gc-btn ln2" href="${E(wa)}" target="_blank" rel="noopener"><svg><use href="#i-chat"/></svg>WhatsApp</a></div>
+  <ul class="gc-pts"><li>✅ ${L("ক্যাশ অন ডেলিভারি: পণ্য পেয়ে টাকা দিন","Cash on delivery: pay when it arrives")}</li><li>🚚 ${L("ঢাকায় ২৪–৪৮ ঘণ্টা, বাইরে ২–৩ দিন","24–48h in Dhaka, 2–3 days outside")}</li><li onclick="openModal('policy')">🔁 <u>${T('m_policy')}</u></li></ul></div>
+  ${p.desc?`<div class="gc-det"><h3>${L("বিস্তারিত","Details")}</h3>${details(p.desc)}</div>`:""}
+  <h2 class="pgr">${L("সম্পর্কিত পণ্য","Related products")}</h2><div class="grid">${more.map(card).join("")}</div></div>`;
+  PG.classList.add("on");PG.scrollTop=0;document.body.style.overflow="hidden";renderCart();
+};
+
+/* হেডার */
+$("menuBtn").innerHTML="☰";
+$("menuBtn").insertAdjacentHTML("beforebegin",'<button class="ibtn" id="gcFind" aria-label="Search"><svg><use href="#i-search"/></svg></button>');
+$("gcFind").after(document.querySelector('.bar [aria-label=Cart]'));
+const find=()=>{closeAll();if(PG.classList.contains("on"))location.hash="";scrollTo(0,0);document.querySelector(".search").classList.add("on");$("q").focus()};
+$("gcFind").onclick=find;
+$("menu").insertAdjacentHTML("beforeend",'<button onclick="$(\'installBtn\').click()"><svg><use href="#i-down"/></svg><span>App Install</span></button>');
+const brand=()=>document.querySelectorAll(".brand b").forEach(b=>{if(b.children.length)return;const n=b.textContent.trim(),m=n.match(/^(\S+?)\s*((?<=\s)\S.*|[A-Z][a-z].*)$/);b.innerHTML=m?`<span>${E(m[1])}</span> <span>${E(m[2])}</span>`:`<span>${E(n)}</span>`});
+brand();document.querySelectorAll(".brand b").forEach(b=>new MutationObserver(brand).observe(b,{childList:true}));
+
+/* নিচের মেনু */
+const nav=document.querySelector(".nav");
+nav.innerHTML=[["home","nav_home"],["layers","nav_cat"],["search","gc_s"],["bag","nav_cart"],["chat","gc_w"]].map(([i,k],n)=>`<button class="${n?(n===4?'gc-wa':''):'on'}"><svg><use href="#i-${i}"/></svg><span data-i="${k}"></span>${n===3?'<span class="badge cc2" data-n="0"></span>':''}</button>`).join("");
+Object.assign(I18N.bn,{gc_s:"সার্চ",gc_w:"হোয়াটসঅ্যাপ",all:"সকল গ্যাজেট"});Object.assign(I18N.en,{gc_s:"Search",gc_w:"WhatsApp",all:"All gadgets"});
+const [h,c,s,k,w]=nav.children;
+const leave=()=>{if(PG.classList.contains("on"))location.hash=""};
+h.onclick=()=>{leave();goHome(h)};c.onclick=()=>{leave();setTimeout(()=>goCats(c),50)};s.onclick=find;k.onclick=()=>openDrawer("cart");
+w.onclick=()=>open(document.querySelector("#modal-contact a.btn.dark").href,"_blank");
+/* ভাষা বদলের বাটন নোটিশ বারের বদলে মেনুতে আছে */
+setLang(lang);pgRoute();
+})();
+</script>
 </body>
 </html>
