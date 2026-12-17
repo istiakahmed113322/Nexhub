@@ -1173,27 +1173,34 @@ w.onclick=()=>open(document.querySelector("#modal-contact a.btn.dark").href,"_bl
 setLang(lang);pgRoute();
 })();
 </script>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
 <style>
-/* আইল্যান্ড মেনু */
+/* কাঁচের আইল্যান্ড */
 .nav{left:12px;right:12px;bottom:calc(10px + env(safe-area-inset-bottom));
-  max-width:460px;margin:0 auto;padding:8px 6px;
-  border:1px solid var(--stone2);border-radius:99px;
-  background:rgba(253,249,242,.72);
-  -webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);
-  box-shadow:0 12px 28px -12px rgba(13,27,46,.45)}
-.nav button{flex:1;min-width:0}
+  max-width:460px;margin:0 auto;padding:8px 6px;border-radius:99px;
+  background:linear-gradient(135deg,rgba(255,255,255,.45),rgba(255,255,255,.08) 50%,rgba(255,255,255,.28));
+  -webkit-backdrop-filter:blur(7px) saturate(200%);backdrop-filter:blur(7px) saturate(200%);
+  border:1.5px solid rgba(255,255,255,.85);
+  box-shadow:0 14px 32px -10px rgba(13,27,46,.5),0 0 0 1px rgba(13,27,46,.12),
+    inset 0 2px 3px rgba(255,255,255,.95),inset 0 -6px 14px rgba(255,255,255,.35)}
+.nav::before{content:"";position:absolute;left:8%;right:8%;top:3px;height:38%;
+  border-radius:99px;pointer-events:none;
+  background:linear-gradient(rgba(255,255,255,.7),rgba(255,255,255,0))}
+.nav button{flex:1;min-width:0;color:#0d1b2e;font-weight:600;text-shadow:0 0 6px #fff}
+.nav button.on{color:#ff7a00}
 .nav .badge{right:calc(50% - 22px)}
 
-/* আলাদা গোল WhatsApp */
-.gc-float{position:fixed;right:16px;bottom:calc(88px + env(safe-area-inset-bottom));z-index:46;
-  width:56px;height:56px;border-radius:50%;display:grid;place-items:center;
-  font-size:28px;color:#047857;background:rgba(255,255,255,.35);
-  border:1px solid rgba(4,120,87,.4);
-  -webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);
-  box-shadow:0 8px 20px -10px rgba(13,27,46,.45)}
-.gc-float span{display:none}
+/* WhatsApp বাটন */
+.gc-float{position:fixed;right:18px;bottom:calc(92px + env(safe-area-inset-bottom));z-index:46;
+  width:58px;height:58px;border-radius:50%;display:grid;place-items:center;
+  background:#25d366;color:#fff;font-size:34px;
+  animation:redGlow 1.5s ease-in-out infinite}
+@keyframes redGlow{
+  0%,100%{box-shadow:0 0 0 0 rgba(255,30,30,.7),0 0 10px 3px rgba(255,30,30,.5)}
+  50%{box-shadow:0 0 0 11px rgba(255,30,30,0),0 0 24px 10px rgba(255,30,30,.75)}
+}
 
-/* পেজের নিচের ফাঁকা জায়গা ঠিক করা */
+/* নিচের ফাঁকা জায়গা */
 body{padding-bottom:0}
 footer{padding-bottom:calc(104px + env(safe-area-inset-bottom))}
 #pg{bottom:0}
@@ -1201,10 +1208,11 @@ footer{padding-bottom:calc(104px + env(safe-area-inset-bottom))}
 </style>
 <script>
 (()=>{
-  const w=document.querySelector(".nav .gc-wa");
+  const w=document.querySelector(".nav .gc-wa, .gc-float");
   if(!w)return;
   w.className="gc-float";
   w.setAttribute("aria-label","WhatsApp");
+  w.innerHTML='<i class="fa-brands fa-whatsapp"></i>';
   document.body.appendChild(w);
 })();
 </script>
