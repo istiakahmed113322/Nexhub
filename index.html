@@ -773,6 +773,121 @@ if(LOGO) document.querySelectorAll(".mono").forEach(m=>m.innerHTML=`<img src="${
 openMore=()=>openModal("contact");
 if(location.hash==="#admin") openDrawer("admin");
 </script>
+<!-- ===== NexHub patch: এটা index.html এর একদম শেষে </body> এর ঠিক আগে পেস্ট করুন ===== -->
+<style>
+/* বাটন বক্সের ভিতরে থাকবে */
+.acts{flex-direction:column}
+.acts .mini,.acts .ord{width:100%;flex:none;height:42px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+@media(min-width:760px){.acts{flex-direction:row}.acts .mini,.acts .ord{flex:1}}
+.modal .acts{flex-direction:row}.modal .acts .mini{flex:0 0 42%;width:auto}.modal .acts .ord{flex:1;width:auto}
+</style>
+<script>
+/* বাংলায় "অর্ডার করুন" */
+I18N.bn.order_now="অর্ডার করুন";
+const E=s=>String(s??"").replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";");
 
+/* প্রোডাক্ট ডিটেইল মোডাল */
+document.body.insertAdjacentHTML("beforeend",`<section class="modal" id="modal-product" role="dialog"><div class="mh"><svg><use href="#i-box"/></svg><span id="pdTitle"></span><button class="x" onclick="closeAll()" aria-label="Close"><svg><use href="#i-x"/></svg></button></div><div id="pdBody"></div></section>`);
+function openProduct(id){
+  const p=pid(id);if(!p)return;
+  const pct=p.old>p.price?Math.round((p.old-p.price)/p.old*100):0;
+  const rel=(p.related||[]).map(r=>PRODUCTS.find(x=>x.id===r)).filter(Boolean);
+  $("pdTitle").textContent=lang==="bn"?"পণ্যের বিবরণ":"Product details";
+  $("pdBody").innerHTML=`
+    <div class="thumb" style="background:${TONES[0]};border-radius:14px;margin-bottom:16px">${thumbInner(p)}</div>
+    <div class="cat">${E(T('k_'+p.cat))}</div>
+    <h3 style="font-size:18px;margin:4px 0 10px;line-height:1.4">${E(p.name)}</h3>
+    <div class="price"><b>${bn(p.price)}</b>${pct?`<s>${bn(p.old)}</s><span style="color:#e11d48;font-size:13px">-${pct}%</span>`:''}</div>
+    ${p.desc?`<p style="font-size:14.5px;line-height:1.7;color:#4b4840;white-space:pre-line;margin-bottom:16px">${E(p.desc)}</p>`:''}
+    <div class="acts">
+      <button class="mini" onclick="addCart(${p.id})"><svg><use href="#i-bag"/></svg></button>
+      <button class="ord" onclick="closeAll();orderNow(${p.id})">${T('order_now')}</button>
+    </div>
+    ${rel.length?`<div style="margin-top:20px">${rel.map(r=>`<button class="tab" style="margin:4px 4px 0 0" onclick="openProduct(${r.id})">${E(r.name)}</button>`).join("")}</div>`:''}`;
+  openModal("product");
+}
+
+/* প্রোডাক্ট কার্ড: ছবি/নামে ক্লিক করলে ডিটেইল, -900% বাগ ঠিক */
+renderGrid=function(){
+  const list=visible();
+  $("count").textContent="("+T("items",list.length)+")";
+  if(!list.length){$("grid").innerHTML=`<div class="empty">—</div>`;return}
+  $("grid").innerHTML=list.map((p,i)=>{
+    const pct=p.old>p.price?Math.round((p.old-p.price)/p.old*100):0;
+    return `<article class="card">
+      <div class="thumb" style="background:${TONES[i%4]};cursor:pointer" onclick="openProduct(${p.id})">${thumbInner(p)}
+        <span class="stock ${p.stock==='low'?'low':''}"><i></i>${p.stock==='low'?T('low'):T('in_stock')}</span>
+        ${pct?`<span class="tag">-${pct}% ${T('disc')}</span>`:''}
+      </div>
+      <div class="info">
+        <div class="cat">${E(T('k_'+p.cat))}</div>
+        <div class="name" style="cursor:pointer" onclick="openProduct(${p.id})">${E(p.name)}</div>
+        <div class="price"><b>${bn(p.price)}</b>${pct?`<s>${bn(p.old)}</s>`:''}</div>
+        <div class="acts">
+          <button class="mini" onclick="addCart(${p.id})" aria-label="${T('add_cart')}"><svg><use href="#i-bag"/></svg></button>
+          <button class="ord" onclick="orderNow(${p.id})">${T('order_now')}</button>
+        </div>
+      </div></article>`}).join("");
+};
+renderGrid();
+</script>
+
+<!-- অ্যাডমিনের সেটিংস (লোগো, ব্যানার, নোটিশ, কুপন, ডেলিভারি ইত্যাদি) লোড করে -->
+<script type="module">
+import {getApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import {getFirestore,doc,getDoc} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+try{
+  const S=(await getDoc(doc(getFirestore(getApp()),"settings","shop"))).data();
+  if(S){
+    const all=q=>document.querySelectorAll(q);
+    for(const n of S.cats||[]){if(!CATS.includes(n))CATS.push(n);for(const l of["bn","en"])I18N[l]["c_"+n]=I18N[l]["k_"+n]=n}
+    if(S.notice){I18N.bn.n1=I18N.en.n1=E(S.notice)}
+    if(S.noticeOn===false)all(".notice").forEach(e=>e.style.display="none");
+    if(S.policy?.length)document.querySelector(".polist").innerHTML=S.policy.map(t=>`<li>${E(t)}</li>`).join("");
+    const h=$("home");
+    if(S.bannerOn===false)h.style.display="none";
+    else if(S.banner){h.classList.add("has-banner");h.innerHTML=`<img src="${E(S.banner)}" alt="NexHub offer">`;
+      if(/^https:\/\//.test(S.bannerLink||"")){h.style.cursor="pointer";h.onclick=()=>window.open(S.bannerLink,"_blank","noopener")}}
+    if(S.logo)all(".mono").forEach(m=>m.innerHTML=`<img src="${E(S.logo)}" alt="" style="width:100%;height:100%;object-fit:cover;border-radius:14px">`);
+    if(S.sname)all(".brand b").forEach(e=>e.textContent=S.sname);
+    if(S.phone){all('a[href^="tel:"]').forEach(e=>{e.href="tel:"+S.phone;e.textContent=S.phone})}
+    const wa=/^https:\/\//.test(S.wa||"")?S.wa:(S.phone?"https://wa.me/88"+S.phone:"");
+    if(wa)all("#modal-contact a.btn.dark").forEach(e=>e.href=wa);
+    if(S.email)all('a[href^="mailto:"]').forEach(e=>{e.href="mailto:"+S.email;e.textContent=S.email});
+    const rows=all("#modal-contact .row div"),fr=all("#footer .fr");
+    if(S.address){rows[0].lastChild.textContent=S.address;fr[0].querySelector("span").textContent=S.address}
+    if(S.hours){rows[3].lastChild.textContent=S.hours;fr[3].querySelector("span").lastChild.textContent=": "+S.hours}
+    /* সোশ্যাল আইকন: ফেসবুক, টিকটক, ইউটিউব, ইনস্টাগ্রাম */
+    const soc=[["fb","fbOn"],["tt","ttOn"],["yt","ytOn"],["ig","igOn"]];
+    all(".social a").forEach((a,i)=>{const[k,o]=soc[i],u=S[k];
+      if(/^https:\/\//.test(u||"")){a.href=u;a.target="_blank";a.rel="noopener"}
+      if(S[o]===false||u==="")a.style.display="none"});
+    all("#modal-contact a.line").forEach(e=>{if(/^https:\/\//.test(S.fb||""))e.href=S.fb;if(S.fbOn===false)e.style.display="none"});
+    /* ডেলিভারি + কুপন: ঠিকানায় ঢাকা থাকলে ঢাকার ভিতরের চার্জ */
+    const base=orderTotal;
+    window.orderTotal=()=>{
+      const t=base(),code=($("oPromo").value||"").trim().toLowerCase();
+      const c=(S.coupons||[]).find(x=>x.code.toLowerCase()===code);
+      let off=0;
+      if(c&&t>=(c.min||0)&&(!c.exp||new Date(c.exp+"T23:59")>=new Date())&&(!c.limit||(c.used||0)<c.limit))
+        off=c.type==="fixed"?(c.val||0):Math.round(t*(c.pct||0)/100);
+      const dhaka=/ঢাকা|dhaka/i.test($("oAddr").value||"");
+      const dc=dhaka?(S.delivery||0):(S.deliveryOut??S.delivery??0);
+      return Math.max(0,t-off)+dc;
+    };
+    const refresh=()=>{$("oTotal").textContent=bn(orderTotal());const em=document.querySelector("#orderPick em");if(em)em.textContent=bn(orderTotal())};
+    $("oPromo").addEventListener("input",refresh);$("oAddr").addEventListener("input",refresh);
+    if(S.delivery||S.deliveryOut){I18N.bn.cod="ক্যাশ অন ডেলিভারি — ডেলিভারি চার্জ সহ";I18N.en.cod="Cash on delivery — delivery charge included"}
+    /* বিকাশ/নগদ নম্বর ও TrxID */
+    const pay=[S.bkash&&"বিকাশ: "+S.bkash,S.nagad&&"নগদ: "+S.nagad].filter(Boolean).join(", ");
+    if(pay&&window.NX_DB){
+      $("oPromo").closest("label").insertAdjacentHTML("afterend",`<label class="field">${E(pay)}<input id="oTrx" placeholder="TrxID (আগে পেমেন্ট করলে)"></label>`);
+      const save=NX_DB.saveOrder;
+      NX_DB.saveOrder=async d=>{await save({...d,trx:$("oTrx").value.trim()});$("oTrx").value=""};
+    }
+    setLang(lang);
+  }
+}catch(e){console.warn("settings load skipped",e)}
+</script>
 </body>
 </html>
