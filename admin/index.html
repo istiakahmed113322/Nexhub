@@ -67,6 +67,7 @@ aside button[data-t=pay]::before{content:"💳"}aside button[data-t=prods]::befo
 aside button[data-t=dp]::before{content:"🚚"}aside button[data-t=note]::before{content:"📢"}aside button[data-t=cup]::before{content:"🎟️"}
 aside button[data-t=cour]::before{content:"🔌"}aside button[data-t=shop]::before{content:"🏪"}aside button[data-t=pol]::before{content:"↩️"}
 aside button[data-t=adm]::before{content:"👥"}aside button[data-t=log]::before{content:"🕘"}aside button[data-t=px]::before{content:"🎯"}
+aside button[data-t=mt]::before{content:"🛠️"}
 aside button.on{background:rgba(255,255,255,.1);color:#fff;font-weight:600}
 aside button.on::after{content:"";position:absolute;left:-12px;top:9px;bottom:9px;width:4px;border-radius:0 4px 4px 0;background:linear-gradient(180deg,#e6c36b,var(--gold))}
 aside .lo{color:#fda4af;margin-top:14px;border-top:1px solid rgba(255,255,255,.09);border-radius:0 0 9px 9px;padding-top:14px}
@@ -103,6 +104,12 @@ tbody tr:hover td{background:#fafbfd}
 .rec{display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid var(--line2);font-size:14px}
 .rec:last-child{border-bottom:0}
 .lnk{background:none;color:var(--brand2);padding:0;font-weight:600}.lnk:hover{background:none;text-decoration:underline}
+
+/* maintenance (admin) */
+.mtb{background:#fff1f3;border-color:#f5c2cc;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.mtb b{color:var(--red)}
+.mtb small{margin-top:2px}
+.mtc.on{border-color:#f5c2cc;background:#fff8f9}
 
 /* forms */
 .chk{display:flex;gap:11px;align-items:flex-start;border:1px solid var(--line);border-radius:10px;padding:11px 12px;margin-top:9px;font-weight:400;background:#fbfcfd;cursor:pointer;transition:border-color .15s,background .15s}
@@ -153,7 +160,7 @@ tbody tr:hover td{background:#fafbfd}
 </header>
 <div id="scrim" hidden></div>
 <aside><h4>অ্যাডমিন প্যানেল</h4>
- <button data-t="dash" class="on">ড্যাশবোর্ড</button><button data-t="ord">অর্ডার ম্যানেজমেন্ট</button><button data-t="rep">রিপোর্ট</button><button data-t="pay">পেমেন্ট ভেরিফিকেশন</button><button data-t="prods">প্রোডাক্ট ম্যানেজমেন্ট</button><button data-t="catm">ক্যাটাগরি ম্যানেজমেন্ট</button><button data-t="dp">ডেলিভারি ও পেমেন্ট</button><button data-t="note">নোটিশ ও ব্যানার</button><button data-t="px">পিক্সেল ও ট্র্যাকিং</button><button data-t="cup">কুপন ডিসকাউন্ট</button><button data-t="cour">কুরিয়ার API</button><button data-t="shop">শপ সেটিংস</button><button data-t="pol">রিটার্ন পলিসি</button><button data-t="adm">অ্যাডমিন ম্যানেজমেন্ট</button><button data-t="log">অডিট লগ</button><button id="out" class="lo">লগআউট</button></aside>
+ <button data-t="dash" class="on">ড্যাশবোর্ড</button><button data-t="ord">অর্ডার ম্যানেজমেন্ট</button><button data-t="rep">রিপোর্ট</button><button data-t="pay">পেমেন্ট ভেরিফিকেশন</button><button data-t="prods">প্রোডাক্ট ম্যানেজমেন্ট</button><button data-t="catm">ক্যাটাগরি ম্যানেজমেন্ট</button><button data-t="dp">ডেলিভারি ও পেমেন্ট</button><button data-t="note">নোটিশ ও ব্যানার</button><button data-t="mt">মেনটেনেন্স</button><button data-t="px">পিক্সেল ও ট্র্যাকিং</button><button data-t="cup">কুপন ডিসকাউন্ট</button><button data-t="cour">কুরিয়ার API</button><button data-t="shop">শপ সেটিংস</button><button data-t="pol">রিটার্ন পলিসি</button><button data-t="adm">অ্যাডমিন ম্যানেজমেন্ট</button><button data-t="log">অডিট লগ</button><button id="out" class="lo">লগআউট</button></aside>
 <main>
 <section id="dash"></section>
 <section id="ord" hidden><div class="card"><input id="q" placeholder="অর্ডার নম্বর / নাম / ফোন"><select id="flt"><option value="">সব অর্ডার</option></select></div><div id="orders"></div></section>
@@ -216,6 +223,21 @@ tbody tr:hover td{background:#fafbfd}
   <div id="bnr"></div>
   <label class="chk"><input type="checkbox" data-s="bannerOn"><span>হোমপেজে ব্যানার দেখান</span></label>
   <small>ছবি বাছার পর নিচের সেভ বাটন চাপুন।</small></div>
+ <button class="sv sticky">সংরক্ষণ করুন</button>
+</section>
+
+<section id="mt" hidden>
+ <div class="card" id="mtc"><h4>ওয়েবসাইট মেনটেনেন্স মোড</h4>
+  <small>চালু করলে কাস্টমাররা ওয়েবসাইটে ঢুকলে পণ্য বা অর্ডারের বদলে শুধু একটি সুন্দর কাঁচের মতো মেনটেনেন্স পেজ দেখবে। বন্ধ করলে ৪৫ সেকেন্ডের মধ্যে সাইট নিজে থেকেই আবার খুলে যাবে।</small>
+  <label class="chk"><input type="checkbox" data-s="mtOn"><span>মেনটেনেন্স মোড চালু করুন</span></label></div>
+ <div class="card"><h4>কাস্টমারকে যা দেখানো হবে</h4>
+  <label>শিরোনাম<input data-s="mtTitle" placeholder="সাইট মেনটেনেন্সে আছে"></label>
+  <label>মেনটেনেন্সের কারণ / বার্তা<textarea data-s="mtMsg" rows="5" placeholder="যেমন: আমরা সাইটে নতুন পেমেন্ট সিস্টেম যোগ করছি। অল্প সময়ের মধ্যেই আবার ফিরে আসছি। ধৈর্য ধরার জন্য ধন্যবাদ।"></textarea><small>খালি রাখলে একটি সাধারণ বার্তা দেখাবে। নতুন লাইনও কাস্টমার পেজে ঠিকমতো দেখাবে।</small></label>
+  <label>আবার চালু হওয়ার সম্ভাব্য সময় (ঐচ্ছিক)<input data-s="mtUntil" type="datetime-local"><small>সময় দিলে কাস্টমার পেজে লাইভ কাউন্টডাউন দেখাবে। না চাইলে খালি রাখুন।</small></label>
+  <label class="chk"><input type="checkbox" data-s="mtContact"><span>যোগাযোগের বাটন (ফোন ও WhatsApp) দেখান</span></label>
+  <small style="margin-top:8px">ফোন ও WhatsApp নম্বর "শপ সেটিংস" থেকে আসবে।</small></div>
+ <div class="card"><h4>নিজে সাইট দেখতে চাইলে</h4>
+  <small>মেনটেনেন্স চলার সময় আপনি নিজে সাইট টেস্ট করতে চাইলে ওয়েবসাইটের লিংকের শেষে <b>?bypass=1</b> যোগ করে খুলুন (যেমন: yoursite.com/?bypass=1)। ওই ব্রাউজারে ট্যাব খোলা থাকা পর্যন্ত সাইট স্বাভাবিক দেখাবে। অন্য কাস্টমার মেনটেনেন্স পেজই দেখবে।</small></div>
  <button class="sv sticky">সংরক্ষণ করুন</button>
 </section>
 
@@ -313,7 +335,7 @@ const BASE={general:"সাধারণ"};
 const catMap=()=>{const c={...BASE};for(const n of S.cats||[])c[n]=n;return c};
 
 /* ---- পারমিশন ---- */
-const PERMS={dash:"ড্যাশবোর্ড",ord:"অর্ডার ম্যানেজমেন্ট",rep:"রিপোর্ট",pay:"পেমেন্ট ভেরিফিকেশন",prods:"প্রোডাক্ট ম্যানেজমেন্ট",catm:"ক্যাটাগরি ম্যানেজমেন্ট",dp:"ডেলিভারি ও পেমেন্ট",note:"নোটিশ ও ব্যানার",px:"পিক্সেল ও ট্র্যাকিং",cup:"কুপন ডিসকাউন্ট",cour:"কুরিয়ার API",shop:"শপ সেটিংস",pol:"রিটার্ন পলিসি",adm:"অ্যাডমিন ম্যানেজমেন্ট",log:"অডিট লগ"};
+const PERMS={dash:"ড্যাশবোর্ড",ord:"অর্ডার ম্যানেজমেন্ট",rep:"রিপোর্ট",pay:"পেমেন্ট ভেরিফিকেশন",prods:"প্রোডাক্ট ম্যানেজমেন্ট",catm:"ক্যাটাগরি ম্যানেজমেন্ট",dp:"ডেলিভারি ও পেমেন্ট",note:"নোটিশ ও ব্যানার",mt:"মেনটেনেন্স",px:"পিক্সেল ও ট্র্যাকিং",cup:"কুপন ডিসকাউন্ট",cour:"কুরিয়ার API",shop:"শপ সেটিংস",pol:"রিটার্ন পলিসি",adm:"অ্যাডমিন ম্যানেজমেন্ট",log:"অডিট লগ"};
 const DEF=["dash","ord","rep","pay","prods","catm","dp","note","cup","shop","pol"];
 const defPerms=()=>Object.fromEntries(DEF.map(k=>[k,true]));
 const can=t=>role==="super"||perms[t]===true;
@@ -472,13 +494,17 @@ function dash(){
   const sales=today.filter(o=>o.status!=="cancelled").reduce((t,o)=>t+(+o.total||0),0);
   const pend=O.filter(o=>o.trx&&(o.pay||"unpaid")==="unpaid").length;
   $("dash").innerHTML=
+   (S.mtOn===true?`<div class="card mtb"><div><b>🛠️ মেনটেনেন্স মোড চালু আছে</b><small>কাস্টমাররা এখন ওয়েবসাইটে শুধু মেনটেনেন্স পেজ দেখছে।</small></div>${can("mt")?`<button class="sq red" id="gomt">মেনটেনেন্স পেজে যান</button>`:""}</div>`:"")+
    `<div class="kp"><div><span>আজকের অর্ডার</span><b>${bn(today.length)} টি</b></div><div><span>আজকের বিক্রয়</span><b>৳${bn(sales)}</b></div><div><span>পেমেন্ট ভেরিফিকেশন বাকি</span><b>${bn(pend)} টি</b></div></div>
     <h4 style="margin:6px 0 8px">অর্ডার স্ট্যাটাস</h4>
     <div class="kp">${Object.entries(ST).map(([k,v])=>`<div><span style="color:${COL[k]}">${v}</span><b>${bn(O.filter(o=>(o.status||"pending")===k).length)}</b></div>`).join("")}</div>
     <div class="card"><div class="rec" style="border:0"><b>সাম্প্রতিক অর্ডার</b>${can("ord")?`<button class="lnk" id="allo">সব দেখুন (${bn(O.length)})</button>`:""}</div>
     ${O.slice(0,5).map(o=>`<div class="rec"><span>${esc(o.orderNo)} · ${esc(o.name)}</span><span><b>৳${esc(o.total)}</b> <small style="display:inline;color:${COL[o.status]||"#6b7280"}">${esc(ST[o.status]||"")}</small></span></div>`).join("")||`<p style="text-align:center;color:#9ca3af;padding:20px 0">এখনো কোনো অর্ডার নেই।</p>`}</div>`;
 }
-$("dash").onclick=e=>{if(e.target.id==="allo")nav.querySelector('[data-t="ord"]').click()};
+$("dash").onclick=e=>{
+  if(e.target.id==="allo")nav.querySelector('[data-t="ord"]').click();
+  if(e.target.id==="gomt")nav.querySelector('[data-t="mt"]').click();
+};
 $("q").oninput=$("flt").onchange=show;
 $("orders").onchange=run(async e=>{const k=e.target.dataset.o;if(!k)return;await updateDoc(doc(db,"orders",k),{status:e.target.value});await log("অর্ডার "+k.split("_")[0]+": "+e.target.value);await orders()});
 
@@ -506,25 +532,31 @@ $("bnr").onchange=run(async e=>{const i=e.target.dataset.bf;if(i===undefined||!e
 $("bnr").oninput=e=>{const i=e.target.dataset.bl;if(i!==undefined)BN[i]={...(BN[i]||{}),link:e.target.value.trim()}};
 $("bnr").onclick=e=>{const i=e.target.dataset.bx;if(i!==undefined){BN[i]={};bnUI()}};
 
+const mtMark=()=>$("mtc").classList.toggle("on",S.mtOn===true);
 async function settings(){
   S=(await getDoc(doc(db,"settings","shop"))).data()||{};
-  for(const e of fields()){const v=S[e.dataset.s];if(e.type==="checkbox")e.checked=v!==false;else e.value=v??""}
+  /* মেনটেনেন্স ডিফল্টে বন্ধ (false); বাকি টিকবক্স ডিফল্টে চালু */
+  for(const e of fields()){const v=S[e.dataset.s];if(e.type==="checkbox")e.checked=e.dataset.s==="mtOn"?v===true:v!==false;else e.value=v??""}
   for(const e of document.querySelectorAll("[data-l]"))e.value=(S[e.dataset.l]||[]).join("\n");
-  BN=(S.banners&&S.banners.length?S.banners:(S.banner?[{img:S.banner,link:S.bannerLink||""}]:[])).slice(0,5);bnUI();catUI();cupUI();
+  BN=(S.banners&&S.banners.length?S.banners:(S.banner?[{img:S.banner,link:S.bannerLink||""}]:[])).slice(0,5);bnUI();catUI();cupUI();mtMark();dash();
   if(can("cour")){
     const c=(await getDoc(doc(db,"private","courier"))).data()||{};
     for(const k of["cName","cUrl","cKey","cSecret"])$(k).value=c[k]||"";
   }
 }
 const t12=v=>{if(!v)return"";let[h,m]=v.split(":");const a=h>=12?"PM":"AM";h=h%12||12;return String(h).padStart(2,"0")+":"+m+" "+a};
-const persist=async()=>{await setDoc(doc(db,"settings","shop"),S);await log("সেটিংস আপডেট");catUI();cupUI()};
+const persist=async()=>{await setDoc(doc(db,"settings","shop"),S);await log("সেটিংস আপডেট");catUI();cupUI();mtMark();dash()};
 const saveS=run(async()=>{
+  const mtEl=document.querySelector('[data-s="mtOn"]'),mtWas=S.mtOn===true;
+  if(mtEl.checked&&!mtWas&&!confirm("মেনটেনেন্স চালু করলে ওয়েবসাইট কাস্টমারদের জন্য বন্ধ হয়ে যাবে (অর্ডারও নেওয়া যাবে না)। চালু করবেন?"))return;
   for(const e of fields()){const k=e.dataset.s;S[k]=e.type==="checkbox"?e.checked:e.type==="number"?(+e.value||0):e.value.trim()}
   for(const e of document.querySelectorAll("[data-l]"))S[e.dataset.l]=e.value.split("\n").map(x=>x.trim()).filter(Boolean);
   for(const k of["pxFb","pxTt","pxGa","pxGtm"])S[k]=String(S[k]||"").replace(/[^A-Za-z0-9_-]/g,"");
   S.banners=BN.filter(b=>b&&b.img).slice(0,5);S.banner="";S.bannerLink="";
   if(S.hs&&S.he)S.hours=t12(S.hs)+" – "+t12(S.he);
-  await persist();alert("সেভ হয়েছে");
+  await persist();
+  if((S.mtOn===true)!==mtWas)await log("মেনটেনেন্স মোড "+(S.mtOn?"চালু":"বন্ধ"));
+  alert(S.mtOn&&!mtWas?"সেভ হয়েছে। ওয়েবসাইট এখন মেনটেনেন্স মোডে আছে।":"সেভ হয়েছে");
 });
 for(const b of document.querySelectorAll(".sv"))b.onclick=saveS;
 $("saveC").onclick=run(async()=>{
