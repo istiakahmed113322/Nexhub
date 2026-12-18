@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="bn"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#0b1b33"><title>NexHub Admin</title>
+<html lang="bn"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#0b1b33"><title>Admin</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -58,7 +58,7 @@ small{color:var(--mute);font-weight:400;display:block;font-size:12.5px;line-heig
 aside{position:fixed;inset:0 auto 0 0;width:256px;background:linear-gradient(180deg,#0b1b33,#0d2142);z-index:40;overflow-y:auto;transform:translateX(-100%);transition:transform .22s ease;padding:16px 12px 24px}
 aside.open{transform:none}
 aside h4{display:flex;align-items:center;gap:10px;padding:6px 8px 18px;margin-bottom:8px;font-size:18px;font-weight:700;color:#fff;border-bottom:1px solid rgba(255,255,255,.09)}
-aside h4::before{content:"N";display:grid;place-items:center;width:32px;height:32px;border-radius:9px;background:linear-gradient(135deg,#d6ac52,#a87a22);color:#0b1b33;font-weight:700;font-size:17px}
+aside h4::before{content:"A";display:grid;place-items:center;width:32px;height:32px;border-radius:9px;background:linear-gradient(135deg,#d6ac52,#a87a22);color:#0b1b33;font-weight:700;font-size:17px}
 aside button{display:flex;align-items:center;gap:11px;width:100%;text-align:left;background:none;color:#b6c2d6;margin:2px 0;font-weight:400;padding:10px 12px;border-radius:9px;position:relative}
 aside button:hover{background:rgba(255,255,255,.06);color:#fff}
 aside button[data-t]::before{content:"•";width:22px;text-align:center;font-size:16px;flex:none;filter:grayscale(.2)}
@@ -130,7 +130,7 @@ tbody tr:hover td{background:#fafbfd}
 <div id="bar" hidden></div>
 
 <div id="login"><div class="lc">
-  <h2>NexHub অ্যাডমিন</h2><p>অ্যাডমিন ইমেইল ও পাসওয়ার্ড দিয়ে প্রবেশ করুন</p>
+  <h2>অ্যাডমিন লগইন</h2><p>অ্যাডমিন ইমেইল ও পাসওয়ার্ড দিয়ে প্রবেশ করুন</p>
   <label>ইমেইল<input id="em" type="email" autocomplete="username"></label>
   <label>পাসওয়ার্ড<input id="pw" type="password" autocomplete="current-password"></label>
   <div id="lerr"></div>
@@ -142,7 +142,7 @@ tbody tr:hover td{background:#fafbfd}
 <header class="top"><button id="mb">মেনু</button><h3 id="title">ড্যাশবোর্ড</h3>
  <button id="rf">রিফ্রেশ</button><button id="bell">নোটিফিকেশন</button><button id="dl">অ্যাপ</button><button id="snd">শব্দ: চালু</button></header>
 <div id="scrim" hidden></div>
-<aside><h4>NexHub অ্যাডমিন</h4>
+<aside><h4>অ্যাডমিন প্যানেল</h4>
  <button data-t="dash" class="on">ড্যাশবোর্ড</button><button data-t="ord">অর্ডার ম্যানেজমেন্ট</button><button data-t="rep">রিপোর্ট</button><button data-t="pay">পেমেন্ট ভেরিফিকেশন</button><button data-t="prods">প্রোডাক্ট ম্যানেজমেন্ট</button><button data-t="catm">ক্যাটাগরি ম্যানেজমেন্ট</button><button data-t="dp">ডেলিভারি ও পেমেন্ট</button><button data-t="note">নোটিশ ও ব্যানার</button><button data-t="cup">কুপন ডিসকাউন্ট</button><button data-t="cour" data-sup>কুরিয়ার API</button><button data-t="shop">শপ সেটিংস</button><button data-t="pol">রিটার্ন পলিসি</button><button data-t="adm" data-sup>অ্যাডমিন ম্যানেজমেন্ট</button><button data-t="log" data-sup>অডিট লগ</button><button id="out" class="lo">লগআউট</button></aside>
 <main>
 <section id="dash"></section>
@@ -150,7 +150,7 @@ tbody tr:hover td{background:#fafbfd}
 
 <section id="prods" hidden>
  <div class="card"><input id="ps" placeholder="পণ্য খুঁজুন...">
-  <div class="row" style="margin-top:8px"><button class="dark" id="imp" hidden>আগের ৮টি প্রোডাক্ট আনুন</button><button id="addP">+ নতুন পণ্য</button></div></div>
+  <div class="row" style="margin-top:8px"><button id="addP">+ নতুন পণ্য</button></div></div>
  <div class="card" id="pf" hidden>
   <h4>প্রোডাক্ট ফর্ম</h4>
   <label>নাম<input id="name"></label>
@@ -196,13 +196,11 @@ tbody tr:hover td{background:#fafbfd}
  <div class="card"><h4>স্ক্রোলিং নোটিশ</h4>
   <label>নোটিশের বার্তা<textarea data-s="notice" rows="3"></textarea></label>
   <label class="chk"><input type="checkbox" data-s="noticeOn"><span>হোমপেজে নোটিশ বার চালু রাখুন</span></label></div>
- <div class="card"><h4>প্রমোশনাল ব্যানার</h4>
-  <label>ব্যানার ছবি বাছুন<input id="bannerF" type="file" accept="image/*"></label>
-  <label>ব্যানার ছবির লিংক<input data-s="banner" id="banner" placeholder="https://..."></label>
-  <label>ব্যানার ক্লিক লিংক (ঐচ্ছিক)<input data-s="bannerLink" placeholder="https://..."></label>
+ <div class="card"><h4>প্রমোশনাল ব্যানার (সর্বোচ্চ ৫টি)</h4>
+  <small>ব্যানারগুলো একটার পর একটা নিজে ঘুরবে, কাস্টমার স্লাইডও করতে পারবে।</small>
+  <div id="bnr"></div>
   <label class="chk"><input type="checkbox" data-s="bannerOn"><span>হোমপেজে ব্যানার দেখান</span></label>
-  <label>প্রিভিউ:</label><img id="bpv" class="pv" alt="" hidden>
-  <small>ছবি বাছার পর নিচের সেভ বাটন চাপুন। খালি রাখলে ডিফল্ট ডিজাইন দেখাবে।</small></div>
+  <small>ছবি বাছার পর নিচের সেভ বাটন চাপুন।</small></div>
  <button class="sv sticky">সংরক্ষণ করুন</button>
 </section>
 
@@ -226,7 +224,7 @@ tbody tr:hover td{background:#fafbfd}
   <label>ইমেইল<input data-s="email"></label>
   <label>ঠিকানা<input data-s="address"></label>
   <div class="row"><label>সাপোর্ট শুরু<input data-s="hs" type="time"></label><label>সাপোর্ট শেষ<input data-s="he" type="time"></label></div>
-  <label>সাপোর্ট লিংক / WhatsApp URL<input data-s="wa" placeholder="https://wa.me/8801XXXXXXXXX"></label></div>
+  <label>সাপোর্ট WhatsApp নম্বর<input data-s="wa" placeholder="01XXXXXXXXX"></label></div>
  <div class="card"><h4>সোশ্যাল মিডিয়া লিংক</h4><small>চালু থাকলে কাস্টমার পেজে আইকন দেখাবে।</small>
   <div class="soc"><div>ফেসবুক<label><input type="checkbox" data-s="fbOn">চালু</label></div><input data-s="fb"></div>
   <div class="soc"><div>টিকটক<label><input type="checkbox" data-s="ttOn">চালু</label></div><input data-s="tt"></div>
@@ -250,11 +248,10 @@ tbody tr:hover td{background:#fafbfd}
 </main></div>
 
 <div id="dm" hidden><div class="dm">
- <h3>NexHub অ্যাডমিন অ্যাপ</h3>
+ <h3>অ্যাডমিন অ্যাপ</h3>
  <p><b>ল্যাপটপ:</b> Chrome/Edge এর অ্যাড্রেস বারের ডানে ইনস্টল আইকনে ক্লিক করে Install চাপুন।</p>
- <p><b>অ্যান্ড্রয়েড:</b> নিচের বাটনে APK নামিয়ে ইনস্টল করুন, অথবা Chrome মেনু (⋮) থেকে "Install app" দিন।</p>
+ <p><b>অ্যান্ড্রয়েড:</b> Chrome মেনু (⋮) থেকে "Install app" দিন।</p>
  <p><b>আইফোন:</b> Safari তে খুলে Share > "Add to Home Screen" > Add।</p>
- <a class="b" href="https://www.mediafire.com/file/zd1d00cyx8dl0bz/nexhub.apk/file" target="_blank" rel="noopener noreferrer">অ্যান্ড্রয়েড APK ডাউনলোড</a>
  <button class="b dark" id="dmPwa">ব্রাউজার থেকে ইনস্টল</button>
  <button class="b dark" id="dmUrl">ডেস্কটপ শর্টকাট (.url)</button>
  <label>অ্যাপ লিংক</label><div class="cp"><input id="dmLink" readonly><button id="dmCopy">কপি</button></div>
@@ -266,6 +263,7 @@ tbody tr:hover td{background:#fafbfd}
 import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import {getAuth,signInWithEmailAndPassword,createUserWithEmailAndPassword,sendPasswordResetEmail,onAuthStateChanged,signOut} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 import {getFirestore,collection,doc,setDoc,updateDoc,deleteDoc,getDoc,getDocs,addDoc,serverTimestamp,query,orderBy,limit} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+/* নতুন Firebase প্রজেক্ট নিলে শুধু এই cfg লাইনটা বদলান (ওয়েবসাইটের কোডেও একই cfg দিন) */
 const cfg={apiKey:"AIzaSyDw62f6c92Qqm59mtpDUAliIN9GQFQYUwU",authDomain:"nexhub-60153.firebaseapp.com",projectId:"nexhub-60153",appId:"1:667955257606:web:3eb6298e712a5d28747e87"};
 const SUPER="istiakahmed@gmail.com";
 const app=initializeApp(cfg),auth=getAuth(app),db=getFirestore(app),$=i=>document.getElementById(i);
@@ -278,7 +276,7 @@ const ST={pending:"পেন্ডিং",confirmed:"অনুমোদিত",p
 const COL={pending:"#b45309",confirmed:"#1d4ed8",processing:"#6d28d9",ready:"#7e22ce",shipped:"#0369a1",delivered:"#15803d",cancelled:"#b91c1c",returned:"#c2410c"};
 const opts=(o,sel)=>Object.entries(o).map(([k,v])=>`<option value="${esc(k)}" ${k===sel?"selected":""}>${esc(v)}</option>`).join("");
 $("flt").innerHTML+=opts(ST);
-const BASE={watch:"গ্যাজেট আইটেম",powerbank:"পাওয়ার ব্যাংক",gaming:"গেমিং কম্বো",winter:"শীতের আইটেম",cooler:"মোবাইল কুলার"};
+const BASE={general:"সাধারণ"};
 const catMap=()=>{const c={...BASE};for(const n of S.cats||[])c[n]=n;return c};
 
 /* ---- auth ---- */
@@ -326,7 +324,7 @@ const openDm=()=>{$("dmLink").value=AL;dm.hidden=false};
 const closeDm=()=>{dm.hidden=true};
 $("dl").onclick=$("dl0").onclick=openDm;$("dmClose").onclick=closeDm;dm.onclick=e=>{if(e.target===dm)closeDm()};
 $("dmPwa").onclick=()=>deferred?deferred.prompt():alert("ব্রাউজার মেনু (⋮) থেকে Install app / Add to Home screen চাপুন");
-$("dmUrl").onclick=()=>{const l=document.createElement("a");l.href=URL.createObjectURL(new Blob(["[InternetShortcut]\r\nURL="+AL+"\r\n"],{type:"application/octet-stream"}));l.download="NexHub-Admin.url";l.click()};
+$("dmUrl").onclick=()=>{const l=document.createElement("a");l.href=URL.createObjectURL(new Blob(["[InternetShortcut]\r\nURL="+AL+"\r\n"],{type:"application/octet-stream"}));l.download="Admin.url";l.click()};
 $("dmCopy").onclick=async()=>{
   try{await navigator.clipboard.writeText(AL)}catch(e){$("dmLink").select();document.execCommand("copy")}
   $("dmCopy").textContent="কপি হয়েছে";setTimeout(()=>$("dmCopy").textContent="কপি",1500);
@@ -362,7 +360,7 @@ $("aAdd").onclick=run(async()=>{
     try{uid=(await createUserWithEmailAndPassword(sa,email,pw)).user.uid}
     catch(x){
       if(x.code!=="auth/email-already-in-use")throw x;
-      uid=(await signInWithEmailAndPassword(sa,email,pw)).user.uid; /* আগের অ্যাকাউন্ট: একই পাসওয়ার্ড লাগবে */
+      uid=(await signInWithEmailAndPassword(sa,email,pw)).user.uid;
     }
     await signOut(sa);
     await setDoc(doc(db,"admins",uid),{email,name,role:"admin",at:serverTimestamp(),by:auth.currentUser.email});
@@ -429,15 +427,20 @@ const shrink=async(f,max,type,q)=>{
   const c=document.createElement("canvas");c.width=b.width*k;c.height=b.height*k;
   c.getContext("2d").drawImage(b,0,0,c.width,c.height);return c.toDataURL(type,q);
 };
-const prev=()=>{const u=$("banner").value;$("bpv").hidden=!u;if(u)$("bpv").src=u};
-$("banner").oninput=prev;
 $("logoF").onchange=run(async e=>{$("logo").value=await shrink(e.target.files[0],240,"image/png");alert("লোগো প্রস্তুত। এবার সেভ চাপুন।")});
-$("bannerF").onchange=run(async e=>{$("banner").value=await shrink(e.target.files[0],1000,"image/jpeg",.7);prev();alert("ব্যানার প্রস্তুত। এবার সেভ চাপুন।")});
+
+/* ---- ব্যানার (৫টি) ---- */
+let BN=[];
+const bnUI=()=>{$("bnr").innerHTML=[0,1,2,3,4].map(i=>{const b=BN[i]||{};return `<div class="soc"><div>ব্যানার ${i+1}${b.img?`<button class="sq red" data-bx="${i}">সরান</button>`:""}</div>${b.img?`<img class="pv" src="${esc(b.img)}" alt="">`:""}<input type="file" accept="image/*" data-bf="${i}"><input data-bl="${i}" placeholder="ক্লিক লিংক (ঐচ্ছিক)" value="${esc(b.link||"")}"></div>`}).join("")};
+$("bnr").onchange=run(async e=>{const i=e.target.dataset.bf;if(i===undefined||!e.target.files[0])return;BN[i]={...(BN[i]||{}),img:await shrink(e.target.files[0],900,"image/jpeg",.6)};bnUI()});
+$("bnr").oninput=e=>{const i=e.target.dataset.bl;if(i!==undefined)BN[i]={...(BN[i]||{}),link:e.target.value.trim()}};
+$("bnr").onclick=e=>{const i=e.target.dataset.bx;if(i!==undefined){BN[i]={};bnUI()}};
+
 async function settings(){
   S=(await getDoc(doc(db,"settings","shop"))).data()||{};
   for(const e of fields()){const v=S[e.dataset.s];if(e.type==="checkbox")e.checked=v!==false;else e.value=v??""}
   for(const e of document.querySelectorAll("[data-l]"))e.value=(S[e.dataset.l]||[]).join("\n");
-  prev();catUI();cupUI();
+  BN=(S.banners&&S.banners.length?S.banners:(S.banner?[{img:S.banner,link:S.bannerLink||""}]:[])).slice(0,5);bnUI();catUI();cupUI();
   if(role==="super"){
     const c=(await getDoc(doc(db,"private","courier"))).data()||{};
     for(const k of["cName","cUrl","cKey","cSecret"])$(k).value=c[k]||"";
@@ -448,6 +451,7 @@ const persist=async()=>{await setDoc(doc(db,"settings","shop"),S);await log("স
 const saveS=run(async()=>{
   for(const e of fields()){const k=e.dataset.s;S[k]=e.type==="checkbox"?e.checked:e.type==="number"?(+e.value||0):e.value.trim()}
   for(const e of document.querySelectorAll("[data-l]"))S[e.dataset.l]=e.value.split("\n").map(x=>x.trim()).filter(Boolean);
+  S.banners=BN.filter(b=>b&&b.img).slice(0,5);S.banner="";S.bannerLink="";
   if(S.hs&&S.he)S.hours=t12(S.hs)+" – "+t12(S.he);
   await persist();alert("সেভ হয়েছে");
 });
@@ -460,7 +464,7 @@ $("saveC").onclick=run(async()=>{
 /* ---- categories ---- */
 function catUI(){
   const c=catMap();
-  $("cat").innerHTML=opts(c,$("cat").value||"watch");
+  $("cat").innerHTML=opts(c,$("cat").value||"general");
   $("catl").innerHTML=Object.entries(c).map(([k,v])=>`<div class="card" style="display:flex;align-items:center;gap:10px"><div style="flex:1"><b>${esc(v)}</b><br><small>পণ্য সংখ্যা: ${bn(P.filter(p=>p.cat===k).length)} টি</small></div>${BASE[k]?"":`<button class="sq red" data-dc="${esc(k)}">মুছুন</button>`}</div>`).join("");
 }
 $("cAddB").onclick=run(async()=>{
@@ -492,7 +496,7 @@ $("cupl").onclick=run(async e=>{
 /* ---- products ---- */
 async function products(){
   P=(await getDocs(collection(db,"products"))).docs.map(d=>({...d.data(),key:d.id}));
-  $("imp").hidden=P.length>0;renderP();catUI();
+  renderP();catUI();
 }
 function renderP(){
   const q=$("ps").value.trim().toLowerCase(),c=catMap();
@@ -504,7 +508,7 @@ function form(p,open){
   edit=p||null;$("pf").hidden=!open;
   for(const k of["name","price","old","desc","img","brand","code","short","video"])$(k).value=p?.[k]||"";
   $("qty").value=p?.qty??"";$("act").checked=p?.active!==false;
-  $("cat").value=p?.cat||"watch";$("file").value="";$("more").value="";
+  $("cat").value=p?.cat||"general";$("file").value="";$("more").value="";
   extra=(p?.images||[]).filter(x=>x!==p?.img);draw();
   $("rel").innerHTML=P.filter(x=>x.key!==p?.key).map(x=>`<label class="chk" style="margin-top:6px"><input type="checkbox" value="${esc(x.id)}" ${p?.related?.includes(x.id)?"checked":""}><span style="font-weight:400">${esc(x.name)}</span></label>`).join("");
 }
@@ -538,10 +542,5 @@ $("list").onclick=run(async e=>{
   const {e:ed,d}=b.dataset;
   if(ed){form(P.find(p=>p.key===ed),true);$("pf").scrollIntoView({behavior:"smooth"})}
   if(d&&confirm("ডিলিট করবেন?")){await deleteDoc(doc(db,"products",d));await log("প্রোডাক্ট ডিলিট: "+d);await products()}
-});
-$("imp").onclick=run(async()=>{
-  const D=[["Black Paisley Hoodie & Dropsoulder Combo","winter",1200],["VEN-DENS VD-PB030 10000mAh Wireless Power Bank with Magsafe","powerbank",1900],["X9 Handhold Game Console black hawk","watch",4500,0,1],["Hoco GA6 Glacier Mobile Cooler","cooler",1500,2000],["J36 Ultra Retro Handheld Game Console (100% Original)","watch",5500,0,1],["P6 Retro Game Console with 620 Classic Games & TV Support","watch",2500,0,1],["10M ARGB Neon Rope Light — App & Remote Control (original)","watch",2950],["Ven-Dens 50000mAh VD-PB063 22.5W Fast Charging Power Bank","powerbank",2600,3200]];
-  for(const[i,[name,cat,price,old=0,g]]of D.entries())await setDoc(doc(db,"products",String(i+1)),{id:i+1,name,cat,price,old,stock:"in",tags:g?["gaming"]:[],img:"",desc:"",related:[]});
-  await products();
 });
 </script></body></html>
