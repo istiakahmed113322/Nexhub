@@ -14,6 +14,7 @@
 <style>
 :root{--ivory:#f3ecdf;--paper:#fdf9f2;--ink:#0d1b2e;--stone:#e3d9c8;--stone2:#cfc4b1;--mute:#5d6778;--or:#ff7a00;--yl:#ffd21f;--cy:#00a8ec;--ok:#047857;--err:#c0332f}
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
 body{font-family:'Archivo','Hind Siliguri',sans-serif;background:var(--ivory);color:var(--ink);line-height:1.5;-webkit-font-smoothing:antialiased}
 button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 input,textarea,select{font:inherit;color:inherit}
@@ -147,6 +148,13 @@ footer h3{font-size:20px;color:#fff;margin-bottom:12px;padding-bottom:10px;borde
 .zone{padding:12px;border:2px solid var(--stone);border-radius:12px;opacity:.55;background:#fff}
 .zone.on{opacity:1;border-color:var(--ink);background:#fcefb5}
 .zone b{display:block;font-size:14.5px}.zone span{display:flex;justify-content:space-between;font-size:13px;color:var(--mute);margin-top:6px}.zone i{font-style:normal;font-weight:800;color:var(--ink);font-size:15px}
+.pays{display:grid;gap:10px;margin:8px 0 16px}
+.pay{display:flex;gap:12px;align-items:center;width:100%;padding:14px;border:2px solid var(--stone);border-radius:12px;background:#fff;text-align:left}
+.pay.on{border-color:var(--ink);background:#fcefb5}
+.pay i{position:relative;width:22px;height:22px;flex:none;border-radius:50%;border:2px solid var(--ink)}
+.pay.on i::after{content:"";position:absolute;inset:3px;border-radius:50%;background:var(--ink)}
+.pay b{display:block;font-size:14.5px}
+.pay small{display:block;color:var(--mute);font-size:12.5px;font-weight:400;margin-top:2px}
 .tot{border-top:1.5px dashed var(--stone2);padding-top:12px;margin:6px 0 14px}
 .tr{display:flex;justify-content:space-between;padding:5px 0;font-size:15px}.tr b{font-size:17px}
 .big{display:flex;justify-content:space-between;align-items:center;margin:8px 0 14px;font-weight:700}
@@ -156,11 +164,15 @@ footer h3{font-size:20px;color:#fff;margin-bottom:12px;padding-bottom:10px;borde
 .note{font-size:12.5px;color:var(--mute);text-align:center;margin-top:10px}
 #toast{position:fixed;left:50%;bottom:calc(100px + env(safe-area-inset-bottom));transform:translate(-50%,16px);background:var(--ink);color:#fff;padding:12px 22px;font-size:14px;z-index:200;opacity:0;pointer-events:none;transition:.25s;max-width:90vw;text-align:center;border-radius:99px;border-bottom:2px solid var(--or)}
 #toast.show{opacity:1;transform:translate(-50%,0)}
-#pg{position:fixed;inset:0;z-index:70;background:var(--ivory);overflow-y:auto;display:none}
-#pg.on{display:block}
+#pg,#opage{position:fixed;inset:0;background:var(--ivory);overflow-y:auto;display:none}
+#pg{z-index:70}
+#opage{z-index:75}
+#pg.on,#opage.on{display:block}
 .pgh{position:sticky;top:0;z-index:2;display:flex;align-items:center;gap:8px;padding:calc(10px + env(safe-area-inset-top)) 14px 10px;background:var(--paper);border-bottom:1px solid var(--stone)}
 .pgh>button{position:relative;display:flex;align-items:center;gap:6px;padding:10px 14px;border-radius:12px;background:#efe6d6;font-size:14px;font-weight:600}
+.ptitle{font-size:20px;font-weight:800;font-stretch:80%}
 .pgb{max-width:720px;margin:0 auto;padding:14px 14px calc(150px + env(safe-area-inset-bottom))}
+#opage .pgb{padding-bottom:calc(40px + env(safe-area-inset-bottom))}
 .crumb{font-size:14px;color:var(--mute);margin-bottom:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .box{position:relative;background:var(--paper);border:1px solid var(--stone);border-radius:16px;padding:14px}
 .num{position:absolute;left:24px;bottom:24px;background:var(--ink);color:#fff;border-radius:6px;padding:2px 9px;font-size:13px}
@@ -307,28 +319,41 @@ footer h3{font-size:20px;color:#fff;margin-bottom:12px;padding-bottom:10px;borde
   <ol class="polist" id="polist"></ol>
 </section>
 
-<section class="modal" id="modal-order">
-  <div class="mh"><span data-i="cod_t"></span><button class="x" onclick="closeAll()"><svg><use href="#i-x"/></svg></button></div>
-  <p style="font-size:14.5px;color:#4b5565;margin:-6px 0 14px" data-i="cod_s"></p>
-  <div class="pick" id="oPick"></div>
-  <label class="fl"><span data-i="name_l"></span><input id="oName" autocomplete="name"></label>
-  <label class="fl"><span data-i="ph_l2"></span><input id="oPhone" type="tel" inputmode="numeric" maxlength="11" placeholder="01XXXXXXXXX" autocomplete="tel"><small data-i="ph_h"></small></label>
-  <label class="fl"><span data-i="dist_l"></span><select id="oDist"></select></label>
-  <label class="fl"><span data-i="area_l"></span><span id="oAreaW"></span></label>
-  <label class="fl"><span data-i="addr_l"></span><textarea id="oAddr" rows="3" data-ip="addr_ph"></textarea></label>
-  <label class="fl"><span data-i="mail_l"></span><input id="oEmail" type="email" placeholder="you@example.com" autocomplete="email"></label>
-  <div class="fl" style="margin-bottom:0"><span data-i="zone_l"></span><small data-i="zone_s"></small></div>
-  <div class="zones"><div class="zone" id="zIn"><b data-i="z_in"></b><span><em style="font-style:normal">১-২ <em data-i="day" style="font-style:normal"></em></em><i id="zInP"></i></span></div><div class="zone" id="zOut"><b data-i="z_out"></b><span><em style="font-style:normal">৩-৪ <em data-i="day" style="font-style:normal"></em></em><i id="zOutP"></i></span></div></div>
-  <label class="fl"><span data-i="note_l"></span><input id="oNote"></label>
-  <label class="fl"><span data-i="promo_l"></span><input id="oPromo" placeholder="offer20"></label>
-  <label class="fl" id="oPayW" hidden><span id="oPayT"></span><input id="oTrx" placeholder="TrxID"></label>
-  <div class="tot">
-    <div class="tr"><span data-i="p_price"></span><b id="oSub"></b></div>
-    <div class="tr" id="oOffR" hidden><span data-i="p_off"></span><b id="oOff"></b></div>
-    <div class="tr"><span data-i="p_del"></span><b id="oDel"></b></div>
+<!-- অর্ডার পেজ (ফুল পেজ) -->
+<section id="opage">
+  <div class="pgh">
+    <button onclick="orderBack()" aria-label="Back">←</button>
+    <span class="ptitle" data-i="ord_t"></span>
   </div>
-  <div class="big"><span data-i="p_total"></span><span class="price" id="oTotal"></span></div>
-  <button class="gb" id="oBtn" onclick="submitOrder()"></button>
+  <div class="pgb">
+    <p style="font-size:14.5px;color:#4b5565;margin-bottom:14px" data-i="cod_s"></p>
+    <div class="pick" id="oPick"></div>
+    <label class="fl"><span data-i="name_l"></span><input id="oName" autocomplete="name"></label>
+    <label class="fl"><span data-i="ph_l2"></span><input id="oPhone" type="tel" inputmode="numeric" maxlength="11" placeholder="01XXXXXXXXX" autocomplete="tel"><small data-i="ph_h"></small></label>
+    <label class="fl"><span data-i="dist_l"></span><select id="oDist"></select></label>
+    <label class="fl"><span data-i="area_l"></span><span id="oAreaW"></span></label>
+    <label class="fl"><span data-i="addr_l"></span><textarea id="oAddr" rows="3" data-ip="addr_ph"></textarea></label>
+    <label class="fl"><span data-i="mail_l"></span><input id="oEmail" type="email" placeholder="you@example.com" autocomplete="email"></label>
+    <div class="fl" style="margin-bottom:0"><span data-i="zone_l"></span><small data-i="zone_s"></small></div>
+    <div class="zones"><div class="zone" id="zIn"><b data-i="z_in"></b><span><em style="font-style:normal">১-২ <em data-i="day" style="font-style:normal"></em></em><i id="zInP"></i></span></div><div class="zone" id="zOut"><b data-i="z_out"></b><span><em style="font-style:normal">৩-৪ <em data-i="day" style="font-style:normal"></em></em><i id="zOutP"></i></span></div></div>
+    <label class="fl"><span data-i="note_l"></span><input id="oNote"></label>
+    <label class="fl"><span data-i="promo_l"></span><input id="oPromo" placeholder="offer20"></label>
+
+    <div class="fl" style="margin-bottom:0"><span data-i="pay_l"></span></div>
+    <div class="pays">
+      <button type="button" class="pay on" id="payCod" onclick="setPay('cod')"><i></i><span><b data-i="pay_cod"></b><small data-i="pay_cod_s"></small></span></button>
+      <button type="button" class="pay" id="payAdv" onclick="setPay('advance')" hidden><i></i><span><b data-i="pay_adv"></b><small data-i="pay_adv_s"></small></span></button>
+    </div>
+    <label class="fl" id="oPayW" hidden><span id="oPayT"></span><input id="oTrx" placeholder="TrxID"></label>
+
+    <div class="tot">
+      <div class="tr"><span data-i="p_price"></span><b id="oSub"></b></div>
+      <div class="tr" id="oOffR" hidden><span data-i="p_off"></span><b id="oOff"></b></div>
+      <div class="tr"><span data-i="p_del"></span><b id="oDel"></b></div>
+    </div>
+    <div class="big"><span id="oTotL"></span><span class="price" id="oTotal"></span></div>
+    <button class="gb" id="oBtn" onclick="submitOrder()"></button>
+  </div>
 </section>
 
 <section id="pg"></section>
@@ -371,12 +396,13 @@ bn:{search:"পণ্য বা মডেল সার্চ করুন...",
  trk_t:"অর্ডার ট্র্যাকিং",trk_p:"আপনার অর্ডারের বর্তমান অবস্থা জানতে অর্ডার নম্বর ও ফোন নম্বর দিন।",ord_no:"অর্ডার নম্বর (যেমন: #000001)",ph_l:"গ্রাহকের মোবাইল নম্বর",trk_btn:"ট্র্যাক করুন",
  shop_addr:"দোকানের ঠিকানা",helpline:"হেল্পলাইন মোবাইল",email_l:"ইমেইল অ্যাড্রেস",sup_time:"সাপোর্ট সময়সীমা",wa:"হোয়াটসঅ্যাপে চ্যাট করুন",fb:"আমাদের ফেসবুক পেজ",
  p1:"পণ্য হাতে পাওয়ার সময় ডেলিভারি ম্যানের সামনে চেক করে নিন।",p2:"ত্রুটিযুক্ত বা ভুল পণ্য পেলে ২৪ ঘণ্টার মধ্যে আমাদের হেল্পলাইনে জানান।",p3:"পণ্য অবশ্যই অব্যবহৃত ও অরিজিনাল প্যাকেজিংয়ে থাকতে হবে।",p4:"যাচাই শেষে পণ্য পরিবর্তন বা রিফান্ডের ব্যবস্থা করা হবে।",
- cod_t:"ক্যাশ অন ডেলিভারিতে অর্ডার করুন",cod_s:"আপনার তথ্য দিন। পাঠানোর আগে আমরা ফোন করে কনফার্ম করব।",
+ ord_t:"অর্ডার করুন",cod_s:"আপনার তথ্য দিন। পাঠানোর আগে আমরা ফোন করে কনফার্ম করব।",
  name_l:"আপনার নাম",ph_l2:"মোবাইল নম্বর",ph_h:"১১ সংখ্যা, যেমন 017XXXXXXXX",dist_l:"জেলা",area_l:"এরিয়া / থানা",addr_l:"পূর্ণ ঠিকানা",addr_ph:"বাসা, রোড, ব্লক বা গ্রাম",mail_l:"ইমেইল (ঐচ্ছিক)",
  zone_l:"ডেলিভারি এলাকা",zone_s:"আপনার এরিয়া দেখে ঠিক করা হয়েছে।",z_in:"ঢাকা সিটির ভিতরে",z_out:"ঢাকা সিটির বাইরে",day:"দিন",
- note_l:"নোট (ঐচ্ছিক)",promo_l:"প্রোমো কোড (ঐচ্ছিক)",p_price:"পণ্যের দাম",p_off:"কুপন ছাড়",p_del:"ডেলিভারি",p_total:"মোট, ডেলিভারির সময় দেবেন",confirm:"অর্ডার কনফার্ম করুন",
+ note_l:"নোট (ঐচ্ছিক)",promo_l:"প্রোমো কোড (ঐচ্ছিক)",p_price:"পণ্যের দাম",p_off:"কুপন ছাড়",p_del:"ডেলিভারি",p_total:"মোট, ডেলিভারির সময় দেবেন",p_total_adv:"মোট পরিশোধযোগ্য",confirm:"অর্ডার কনফার্ম করুন",
+ pay_l:"পেমেন্ট পদ্ধতি",pay_cod:"ক্যাশ অন ডেলিভারি",pay_cod_s:"পণ্য হাতে পেয়ে টাকা দিন",pay_adv:"অগ্রিম পেমেন্ট (বিকাশ / নগদ)",pay_adv_s:"আগে টাকা পাঠিয়ে TrxID দিন",
  area_ph:"এরিয়া বা থানা নির্বাচন করুন",area_txt:"থানা / উপজেলার নাম",more:n=>`+ আরও ${n}টি পণ্য`,
- t_added:"কার্টে যোগ হয়েছে",t_invalid:"নাম, সঠিক মোবাইল নম্বর (01XXXXXXXXX), এরিয়া ও ঠিকানা দিন",
+ t_added:"কার্টে যোগ হয়েছে",t_invalid:"নাম, সঠিক মোবাইল নম্বর (01XXXXXXXXX), এরিয়া ও ঠিকানা দিন",t_trx:"অগ্রিম পেমেন্টের TrxID দিন",
  t_ok:no=>`অর্ডার সফল হয়েছে। অর্ডার নম্বর ${no}`,t_fail:"অর্ডার পাঠানো যায়নি, আবার চেষ্টা করুন",t_install:"ব্রাউজার মেনু থেকে 'Add to Home screen' দিন",
  t_need:"অর্ডার নম্বর ও মোবাইল নম্বর দিন।",t_none:"কোনো অর্ডার পাওয়া যায়নি। নম্বর মিলিয়ে দেখুন।",t_wait:"খোঁজা হচ্ছে...",status:"অবস্থা",
  s_pending:"অপেক্ষমাণ",s_confirmed:"নিশ্চিত হয়েছে",s_shipped:"কুরিয়ারে পাঠানো হয়েছে",s_delivered:"ডেলিভারি সম্পন্ন",s_cancelled:"বাতিল",
@@ -401,12 +427,13 @@ en:{search:"Search products or models...",
  trk_t:"Order tracking",trk_p:"Enter your order number and phone number to see your order status.",ord_no:"Order number (e.g. #000001)",ph_l:"Customer mobile number",trk_btn:"Track order",
  shop_addr:"Store address",helpline:"Helpline",email_l:"Email address",sup_time:"Support hours",wa:"Chat on WhatsApp",fb:"Visit our Facebook page",
  p1:"Please check the product in front of the delivery man on receipt.",p2:"If you receive a defective or wrong item, tell our helpline within 24 hours.",p3:"The product must be unused and in its original packaging.",p4:"After verification, an exchange or refund will be arranged.",
- cod_t:"Order with cash on delivery",cod_s:"Enter your details. We will call to confirm before shipping.",
+ ord_t:"Place your order",cod_s:"Enter your details. We will call to confirm before shipping.",
  name_l:"Your name",ph_l2:"Mobile number",ph_h:"11 digits, e.g. 017XXXXXXXX",dist_l:"District",area_l:"Area / Thana",addr_l:"Full address",addr_ph:"House, road, block or village",mail_l:"Email (optional)",
  zone_l:"Delivery area",zone_s:"Chosen automatically from your area.",z_in:"Inside Dhaka city",z_out:"Outside Dhaka city",day:"days",
- note_l:"Note (optional)",promo_l:"Promo code (optional)",p_price:"Product price",p_off:"Coupon discount",p_del:"Delivery",p_total:"Total, pay on delivery",confirm:"Confirm order",
+ note_l:"Note (optional)",promo_l:"Promo code (optional)",p_price:"Product price",p_off:"Coupon discount",p_del:"Delivery",p_total:"Total, pay on delivery",p_total_adv:"Total payable",confirm:"Confirm order",
+ pay_l:"Payment method",pay_cod:"Cash on delivery",pay_cod_s:"Pay when you receive the product",pay_adv:"Advance payment (bKash / Nagad)",pay_adv_s:"Send money first, then enter the TrxID",
  area_ph:"Select area or thana",area_txt:"Thana / upazila name",more:n=>`+ ${n} more item${n>1?'s':''}`,
- t_added:"Added to cart",t_invalid:"Enter your name, a valid mobile number (01XXXXXXXXX), area and address",
+ t_added:"Added to cart",t_invalid:"Enter your name, a valid mobile number (01XXXXXXXXX), area and address",t_trx:"Enter the TrxID of your advance payment",
  t_ok:no=>`Order placed. Order number ${no}`,t_fail:"Could not send the order. Please try again",t_install:"Use 'Add to Home screen' from your browser menu",
  t_need:"Enter the order number and mobile number.",t_none:"No order found. Please check the details.",t_wait:"Searching...",status:"Status",
  s_pending:"Pending",s_confirmed:"Confirmed",s_shipped:"Handed to courier",s_delivered:"Delivered",s_cancelled:"Cancelled",
@@ -433,7 +460,7 @@ const TONES=["#ece8e0","#e4e6e7","#e9e4dc","#dfe4e2"];
 
 /* ============ state: ক্যাশ থেকে সাথে সাথে আসে, ডেমো পণ্য আর দেখাবে না ============ */
 let lang=ls("nx_lang")||"bn",activeCat="all",query="",sort=0,ready=false;
-let PRODUCTS=ls("nx_products")||[],S=ls("nx_settings")||{},cart=ls("nx_cart")||[],ORD=[],fromCart=false,pgId=0,pgQ=1,pgApp=false;
+let PRODUCTS=ls("nx_products")||[],S=ls("nx_settings")||{},cart=ls("nx_cart")||[],ORD=[],fromCart=false,pgId=0,pgQ=1,pgApp=false,ordApp=false,payM="cod",PAYSTR="";
 if(!Array.isArray(PRODUCTS))PRODUCTS=[];if(!Array.isArray(cart))cart=[];
 const T=(k,...a)=>{const v=I18N[lang][k]??I18N.bn[k]??k;return typeof v==="function"?v(...a):v};
 const pid=id=>PRODUCTS.find(p=>p.id===id);
@@ -450,7 +477,7 @@ function setLang(l){
   document.querySelectorAll("[data-i]").forEach(e=>e.innerHTML=T(e.dataset.i));
   document.querySelectorAll("[data-ip]").forEach(e=>e.placeholder=T(e.dataset.ip));
   applySettings();renderAll();
-  if(PG.classList.contains("on"))pgRoute();
+  if(PG.classList.contains("on")||OP.classList.contains("on"))pgRoute();
 }
 const toggleLang=()=>{setLang(lang==="bn"?"en":"bn");$("menu").classList.remove("open")};
 
@@ -475,9 +502,11 @@ function applySettings(){
     .filter(([i,o,k])=>S[o]!==false&&S[k]!=="").map(([i,o,k])=>`<a href="${https(S[k])?E(S[k]):"#"}" ${https(S[k])?'target="_blank" rel="noopener"':""} aria-label="${i}"><svg><use href="#i-${i}"/></svg></a>`).join("");
   $("polist").innerHTML=(S.policy?.length?S.policy:[T("p1"),T("p2"),T("p3"),T("p4")]).map(t=>`<li>${E(t)}</li>`).join("");
   $("zInP").textContent=bn(inCost());$("zOutP").textContent=bn(outCost());
-  const pay=[S.bkash&&"বিকাশ: "+S.bkash,S.nagad&&"নগদ: "+S.nagad].filter(Boolean).join(", ");
-  $("oPayW").hidden=!pay;$("oPayT").textContent=pay;
-  renderHero();
+  PAYSTR=[S.bkash&&(lang==="bn"?"বিকাশ: ":"bKash: ")+S.bkash,S.nagad&&(lang==="bn"?"নগদ: ":"Nagad: ")+S.nagad].filter(Boolean).join(", ");
+  $("oPayT").textContent=PAYSTR;
+  $("payAdv").hidden=!PAYSTR;
+  if(!PAYSTR&&payM==="advance")payM="cod";
+  renderHero();upd();
 }
 
 /* ============ hero ============ */
@@ -545,7 +574,7 @@ function renderCart(){
 const checkoutCart=()=>{fromCart=true;openOrder(cart)};
 const orderNow=(id,q=1)=>{fromCart=false;openOrder([{id,q}])};
 
-/* ============ order form ============ */
+/* ============ order page ============ */
 const sub=()=>ORD.reduce((a,c)=>a+(pid(c.id)?.price||0)*c.q,0);
 const area=()=>$("oArea")?.value.trim()||"";
 const zoneIn=()=>$("oDist").value==="ঢাকা"&&DHAKA_IN.includes(area());
@@ -564,8 +593,13 @@ function upd(){
   $("oOffR").hidden=!r.o;$("oOff").textContent="−"+bn(r.o);
   $("oTotal").textContent=bn(r.total);
   $("zIn").classList.toggle("on",r.z);$("zOut").classList.toggle("on",!r.z);
+  $("payCod").classList.toggle("on",payM==="cod");
+  $("payAdv").classList.toggle("on",payM==="advance");
+  $("oPayW").hidden=payM!=="advance"||!PAYSTR;
+  $("oTotL").textContent=T(payM==="advance"?"p_total_adv":"p_total");
   $("oBtn").textContent=`${T("confirm")} · ${bn(r.total)}`;
 }
+function setPay(m){payM=m;upd()}
 function buildArea(){
   if($("oDist").value==="ঢাকা")
     $("oAreaW").innerHTML=`<select id="oArea"><option value="">${T("area_ph")}</option>${[...DHAKA_IN,...DHAKA_OUT].map(a=>`<option>${a}</option>`).join("")}</select>`;
@@ -579,22 +613,27 @@ function openOrder(items){
   ORD=items.map(c=>({...c})).filter(c=>pid(c.id));if(!ORD.length)return;
   const p=pid(ORD[0].id);
   $("oPick").innerHTML=`${pic(p)}<div><b>${E(p.name)}</b>${ORD.length>1?`<br><small style="color:var(--mute)">${T("more",ORD.length-1)}</small>`:""}</div>`;
-  buildArea();openModal("order");
+  closeAll();buildArea();ordApp=true;
+  if(location.hash==="#order")pgRoute();else location.hash="order";
 }
+function orderBack(){ordApp?(ordApp=false,history.back()):(location.hash="")}
 async function submitOrder(){
   const name=$("oName").value.trim(),phone=$("oPhone").value.trim(),ad=$("oAddr").value.trim(),ar=area();
   if(!name||!/^01\d{9}$/.test(phone)||!ar||!ad){toast(T("t_invalid"));return}
+  const adv=payM==="advance"&&!!PAYSTR,trx=$("oTrx").value.trim();
+  if(adv&&!trx){toast(T("t_trx"));return}
   const r=calc(),orderNo="#"+String(Date.now()).slice(-6);
   const data={orderNo,name,phone,email:$("oEmail").value.trim(),district:$("oDist").value,area:ar,address:ad,note:$("oNote").value.trim(),
-    promo:$("oPromo").value.trim(),trx:$("oTrx").value.trim(),subtotal:r.t,discount:r.o,delivery:r.dc,zone:r.z?"inside":"outside",total:r.total,status:"pending",
+    promo:$("oPromo").value.trim(),payMethod:adv?"advance":"cod",trx:adv?trx:"",subtotal:r.t,discount:r.o,delivery:r.dc,zone:r.z?"inside":"outside",total:r.total,status:"pending",
     items:ORD.map(c=>({id:c.id,name:pid(c.id).name,price:pid(c.id).price,qty:c.q}))};
   const btn=$("oBtn");btn.disabled=true;btn.style.opacity=.6;
   try{
     const d=await DB;if(!d)throw 0;
     await d.F.addDoc(d.F.collection(d.db,"orders"),{...data,createdAt:d.F.serverTimestamp()});
-    closeAll();toast(T("t_ok",orderNo));
+    toast(T("t_ok",orderNo));
     if(fromCart){cart=[];persist()}
     ["oName","oPhone","oAddr","oEmail","oNote","oPromo","oTrx"].forEach(i=>$(i).value="");
+    ORD=[];orderBack();
   }catch(e){console.error(e);toast(T("t_fail"))}
   btn.disabled=false;btn.style.opacity=1;upd();
 }
@@ -613,7 +652,7 @@ async function trackOrder(){
 }
 
 /* ============ product page (#p1) ============ */
-const PG=$("pg");
+const PG=$("pg"),OP=$("opage");
 const details=t=>{let out="",ul=false;
   String(t).split("\n").forEach(r=>{r=r.trim();if(!r)return;const li=/^[-•*]\s*/.test(r);
     if(li!==ul){out+=li?"<ul>":"</ul>";ul=li}
@@ -652,7 +691,14 @@ function gcImg(el){
   $("gcNum").textContent=(all.indexOf(el)+1)+"/"+all.length;
 }
 function pgRoute(){
-  const m=location.hash.match(/^#p(\d+)$/);
+  const h=location.hash;
+  if(h==="#order"){
+    if(!ORD.length){history.replaceState(null,"",location.pathname+location.search);pgRoute();return}
+    if(!OP.classList.contains("on"))OP.scrollTop=0;
+    OP.classList.add("on");document.body.style.overflow="hidden";return;
+  }
+  OP.classList.remove("on");
+  const m=h.match(/^#p(\d+)$/);
   if(!m){pgHide();return}
   const p=pid(+m[1]);if(p)pgRender(p);
 }
