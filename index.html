@@ -22,6 +22,13 @@ header svg{width:26px;height:26px}
 main{padding:16px;max-width:900px;margin:0 auto}
 .bn{border-radius:18px;overflow:hidden;background:linear-gradient(135deg,#0b1b33,#1c3a6b);min-height:130px;display:flex;align-items:center;padding:22px;color:#fff;font-size:26px;font-weight:700;line-height:1.2}
 .bn img{width:100%;border-radius:18px}
+.sl{position:relative;border-radius:18px;overflow:hidden}
+.st2{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}
+.st2::-webkit-scrollbar{display:none}
+.st2>*{flex:none;width:100%;scroll-snap-align:center;display:block}
+.st2 img{width:100%;aspect-ratio:16/9;object-fit:cover;display:block}
+.dt{position:absolute;bottom:10px;left:0;right:0;display:flex;justify-content:center;gap:7px;pointer-events:none}
+.dt i{width:8px;height:8px;border-radius:50%;background:rgba(255,255,255,.55);transition:width .2s}.dt i.on{background:#fff;width:22px;border-radius:6px}
 .dl{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:16px}
 .dc{background:var(--card);border:1px solid #f1dfa8;border-radius:18px;padding:12px;display:flex;gap:10px;align-items:center;text-align:left;width:100%}
 .dc img{width:60px;height:60px;object-fit:cover;border-radius:10px;flex:none}
@@ -139,7 +146,7 @@ import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase
 import {getFirestore,collection,doc,setDoc,getDoc,getDocs,serverTimestamp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 const cfg={apiKey:"AIzaSyDw62f6c92Qqm59mtpDUAliIN9GQFQYUwU",authDomain:"nexhub-60153.firebaseapp.com",projectId:"nexhub-60153",appId:"1:667955257606:web:3eb6298e712a5d28747e87"};
 /* ===== ডেভেলপারের হোয়াটসঅ্যাপ নম্বর (দেশের কোড সহ, যেমন 8801XXXXXXXXX) ===== */
-const DEV="8801XXXXXXXXX";
+const DEV="8801797003025";
 const db=getFirestore(initializeApp(cfg)),$=i=>document.getElementById(i);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";");
 const fm=n=>"৳"+Number(n||0).toLocaleString("en-US");
@@ -162,11 +169,11 @@ const ICO=`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-wid
 
 /* ---- data ---- */
 async function load(){
-  try{const c=JSON.parse(localStorage.getItem("cache")||"null");if(c){S=c.S;P=c.P;paint()}}catch(e){}
+  try{const c=JSON.parse(localStorage.getItem("c_"+cfg.projectId)||"null");if(c){S=c.S;P=c.P;paint()}}catch(e){}
   const [s,p]=await Promise.allSettled([getDoc(doc(db,"settings","shop")),getDocs(collection(db,"products"))]);
   if(s.status==="fulfilled")S=s.value.data()||{};
   if(p.status==="fulfilled")P=p.value.docs.map(d=>({...d.data(),key:d.id}));
-  try{localStorage.setItem("cache",JSON.stringify({S,P}))}catch(e){}
+  try{localStorage.setItem("c_"+cfg.projectId,JSON.stringify({S,P}))}catch(e){}
   paint();
 }
 function paint(){
@@ -176,7 +183,7 @@ function paint(){
   const w=waLink();$("wa").hidden=!w;if(w)$("wa").href=w;
   footer();route();cnt();
 }
-const waLink=()=>S.wa||"";
+const waLink=()=>{const w=String(S.wa||"").trim();if(!w)return"";if(/^https?:/i.test(w))return w;const d=w.replace(/\D/g,"");return d?"https://wa.me/"+(d.startsWith("01")?"88"+d:d):""};
 
 /* ---- footer ---- */
 function footer(){
@@ -185,6 +192,20 @@ function footer(){
   $("ft").innerHTML=(so?`<div class="so">${so}</div>`:"")+(has?`<h3>যোগাযোগ ও হেল্পলাইন</h3>`+(S.address?`<p>📍 ${esc(S.address)}</p>`:"")+(S.phone?`<p>📞 হটলাইন: <b>${esc(S.phone)}</b></p>`:"")+(S.email?`<p>✉️ ইমেইল: <b>${esc(S.email)}</b></p>`:"")+(S.hours?`<p>🕘 সাপোর্ট সময়: ${esc(S.hours)}</p>`:""):"")+
   ((S.policy||[]).length?`<h3>গ্রাহক সেবা ও পলিসি</h3><p>আপনার সন্তুষ্টিই আমাদের অগ্রাধিকার। যেকোনো সমস্যা বা পণ্য পরিবর্তনের জন্য আমাদের সাথে যোগাযোগ করুন।</p><button class="pb2" data-pol>↻ রিটার্ন ও রিফান্ড পলিসি দেখুন</button>`:"")+
   `<div class="cr">Copyright © ${new Date().getFullYear()} ${esc(S.sname||"")}. All Rights Reserved.<br><br>Developed by <a href="https://wa.me/${DEV}" target="_blank" rel="noopener">Ahmed</a></div>`;
+}
+
+/* ---- banner slider ---- */
+const bnrs=()=>{const a=(S.banners||[]).filter(b=>b&&b.img);return a.length?a:(S.banner?[{img:S.banner,link:S.bannerLink}]:[])};
+function slider(){
+  const a=S.bannerOn===false?[]:bnrs();if(!a.length)return"";
+  return `<div class="sl"><div class="st2" id="st2">${a.map(b=>(b.link?`<a href="${esc(b.link)}" target="_blank" rel="noopener">`:"<div>")+`<img src="${esc(b.img)}" alt="">`+(b.link?"</a>":"</div>")).join("")}</div>${a.length>1?`<div class="dt">${a.map((_,i)=>`<i class="${i?"":"on"}"></i>`).join("")}</div>`:""}</div>`;
+}
+let slT;
+function startSl(){
+  clearInterval(slT);const s=$("st2");if(!s||s.children.length<2)return;
+  const dots=[...document.querySelectorAll(".dt i")];
+  s.onscroll=()=>{const i=Math.round(s.scrollLeft/s.clientWidth);dots.forEach((d,n)=>d.classList.toggle("on",n===i))};
+  slT=setInterval(()=>{if(document.hidden||!s.isConnected)return;const i=(Math.round(s.scrollLeft/s.clientWidth)+1)%s.children.length;s.scrollTo({left:i*s.clientWidth,behavior:"smooth"})},4000);
 }
 
 /* ---- home ---- */
@@ -196,14 +217,14 @@ function card(p){
   ${oos(p)?`<button class="ob" style="background:#ccc" disabled>স্টক শেষ</button>`:`<button class="ob" data-buy="${esc(p.id)}">অর্ডার করুন</button>`}</div></div>`;
 }
 function home(){
-  cur=null;nav(1);
+  cur=null;nav(1);setTimeout(startSl,0);
   const A=act(),cm=catMap();
   let L=cat==="all"?A:A.filter(p=>p.cat===cat);
   if(sort==="lo")L=[...L].sort((a,b)=>a.price-b.price);if(sort==="hi")L=[...L].sort((a,b)=>b.price-a.price);
   const deals=[...A].filter(off).sort((a,b)=>off(b)-off(a)).slice(0,2);
   const tabs=[["all","সব",A.length],...Object.entries(cm).map(([k,v])=>[k,v,A.filter(p=>p.cat===k).length]).filter(t=>t[2])];
   $("v").innerHTML=
-  (S.bannerOn&&S.banner?(S.bannerLink?`<a href="${esc(S.bannerLink)}" class="bn" style="padding:0;display:block">`:`<div class="bn" style="padding:0">`)+`<img src="${esc(S.banner)}" alt="">`+(S.bannerLink?"</a>":"</div>"):`<div class="bn">${esc(S.sname||"স্বাগতম")}</div>`)+
+  slider()+
   (deals.length?`<div class="dl">${deals.map(p=>`<button class="dc" data-go="${esc(p.id)}">${p.img?`<img loading="lazy" src="${esc(p.img)}" alt="">`:""}<div style="min-width:0"><small>🏷 অফার</small><em>−${off(p)}%</em><b>${esc(p.name)}</b><strong>${fm(p.price)}</strong></div></button>`).join("")}</div>`:"")+
   `<div class="hd"><h2>সব পণ্য</h2><span>${L.length}টি পণ্য</span></div>
   <div class="tabs">${tabs.map(([k,v,n])=>`<button data-cat="${esc(k)}" class="${k===cat?"on":""}">${esc(v)}<b>${n}</b></button>`).join("")}</div>
