@@ -66,7 +66,7 @@ aside button[data-t=dash]::before{content:"📊"}aside button[data-t=ord]::befor
 aside button[data-t=pay]::before{content:"💳"}aside button[data-t=prods]::before{content:"📦"}aside button[data-t=catm]::before{content:"🗂️"}
 aside button[data-t=dp]::before{content:"🚚"}aside button[data-t=note]::before{content:"📢"}aside button[data-t=cup]::before{content:"🎟️"}
 aside button[data-t=cour]::before{content:"🔌"}aside button[data-t=shop]::before{content:"🏪"}aside button[data-t=pol]::before{content:"↩️"}
-aside button[data-t=adm]::before{content:"👥"}aside button[data-t=log]::before{content:"🕘"}
+aside button[data-t=adm]::before{content:"👥"}aside button[data-t=log]::before{content:"🕘"}aside button[data-t=px]::before{content:"🎯"}
 aside button.on{background:rgba(255,255,255,.1);color:#fff;font-weight:600}
 aside button.on::after{content:"";position:absolute;left:-12px;top:9px;bottom:9px;width:4px;border-radius:0 4px 4px 0;background:linear-gradient(180deg,#e6c36b,var(--gold))}
 aside .lo{color:#fda4af;margin-top:14px;border-top:1px solid rgba(255,255,255,.09);border-radius:0 0 9px 9px;padding-top:14px}
@@ -153,7 +153,7 @@ tbody tr:hover td{background:#fafbfd}
 </header>
 <div id="scrim" hidden></div>
 <aside><h4>অ্যাডমিন প্যানেল</h4>
- <button data-t="dash" class="on">ড্যাশবোর্ড</button><button data-t="ord">অর্ডার ম্যানেজমেন্ট</button><button data-t="rep">রিপোর্ট</button><button data-t="pay">পেমেন্ট ভেরিফিকেশন</button><button data-t="prods">প্রোডাক্ট ম্যানেজমেন্ট</button><button data-t="catm">ক্যাটাগরি ম্যানেজমেন্ট</button><button data-t="dp">ডেলিভারি ও পেমেন্ট</button><button data-t="note">নোটিশ ও ব্যানার</button><button data-t="cup">কুপন ডিসকাউন্ট</button><button data-t="cour">কুরিয়ার API</button><button data-t="shop">শপ সেটিংস</button><button data-t="pol">রিটার্ন পলিসি</button><button data-t="adm">অ্যাডমিন ম্যানেজমেন্ট</button><button data-t="log">অডিট লগ</button><button id="out" class="lo">লগআউট</button></aside>
+ <button data-t="dash" class="on">ড্যাশবোর্ড</button><button data-t="ord">অর্ডার ম্যানেজমেন্ট</button><button data-t="rep">রিপোর্ট</button><button data-t="pay">পেমেন্ট ভেরিফিকেশন</button><button data-t="prods">প্রোডাক্ট ম্যানেজমেন্ট</button><button data-t="catm">ক্যাটাগরি ম্যানেজমেন্ট</button><button data-t="dp">ডেলিভারি ও পেমেন্ট</button><button data-t="note">নোটিশ ও ব্যানার</button><button data-t="px">পিক্সেল ও ট্র্যাকিং</button><button data-t="cup">কুপন ডিসকাউন্ট</button><button data-t="cour">কুরিয়ার API</button><button data-t="shop">শপ সেটিংস</button><button data-t="pol">রিটার্ন পলিসি</button><button data-t="adm">অ্যাডমিন ম্যানেজমেন্ট</button><button data-t="log">অডিট লগ</button><button id="out" class="lo">লগআউট</button></aside>
 <main>
 <section id="dash"></section>
 <section id="ord" hidden><div class="card"><input id="q" placeholder="অর্ডার নম্বর / নাম / ফোন"><select id="flt"><option value="">সব অর্ডার</option></select></div><div id="orders"></div></section>
@@ -208,6 +208,18 @@ tbody tr:hover td{background:#fafbfd}
   <div id="bnr"></div>
   <label class="chk"><input type="checkbox" data-s="bannerOn"><span>হোমপেজে ব্যানার দেখান</span></label>
   <small>ছবি বাছার পর নিচের সেভ বাটন চাপুন।</small></div>
+ <button class="sv sticky">সংরক্ষণ করুন</button>
+</section>
+
+<section id="px" hidden>
+ <div class="card"><h4>পিক্সেল ও ট্র্যাকিং</h4>
+  <small>শুধু ID বসান, বাকি কোড ওয়েবসাইটে নিজে থেকেই লোড হবে। ফেসবুক ও টিকটক অ্যাডের জন্য পিক্সেল ID আর গুগল অ্যাডের জন্য Google Analytics বা Tag Manager ID দিন।</small>
+  <div class="soc"><div>ফেসবুক (Meta) পিক্সেল<label><input type="checkbox" data-s="pxFbOn">চালু</label></div><input data-s="pxFb" placeholder="Pixel ID, যেমন 1234567890123456" inputmode="numeric"></div>
+  <div class="soc"><div>টিকটক পিক্সেল<label><input type="checkbox" data-s="pxTtOn">চালু</label></div><input data-s="pxTt" placeholder="Pixel ID, যেমন C9ABCDEF123456"></div>
+  <div class="soc"><div>গুগল অ্যানালিটিক্স (GA4)<label><input type="checkbox" data-s="pxGaOn">চালু</label></div><input data-s="pxGa" placeholder="Measurement ID, যেমন G-XXXXXXXXXX"></div>
+  <div class="soc"><div>গুগল ট্যাগ ম্যানেজার<label><input type="checkbox" data-s="pxGtmOn">চালু</label></div><input data-s="pxGtm" placeholder="Container ID, যেমন GTM-XXXXXXX"></div>
+  <small style="margin-top:12px">ওয়েবসাইটে যে ইভেন্টগুলো নিজে থেকে পাঠানো হবে: PageView, ViewContent (পণ্য দেখা), AddToCart (কার্টে যোগ), InitiateCheckout (অর্ডার ফর্ম খোলা), Purchase (অর্ডার সফল, টাকার অঙ্ক সহ)।</small>
+  <small style="margin-top:8px">ঠিক হচ্ছে কিনা দেখতে: ক্রোমে "Meta Pixel Helper" এক্সটেনশন বা ফেসবুক ইভেন্টস ম্যানেজারের Test Events ব্যবহার করুন।</small></div>
  <button class="sv sticky">সংরক্ষণ করুন</button>
 </section>
 
@@ -293,7 +305,7 @@ const BASE={general:"সাধারণ"};
 const catMap=()=>{const c={...BASE};for(const n of S.cats||[])c[n]=n;return c};
 
 /* ---- পারমিশন ---- */
-const PERMS={dash:"ড্যাশবোর্ড",ord:"অর্ডার ম্যানেজমেন্ট",rep:"রিপোর্ট",pay:"পেমেন্ট ভেরিফিকেশন",prods:"প্রোডাক্ট ম্যানেজমেন্ট",catm:"ক্যাটাগরি ম্যানেজমেন্ট",dp:"ডেলিভারি ও পেমেন্ট",note:"নোটিশ ও ব্যানার",cup:"কুপন ডিসকাউন্ট",cour:"কুরিয়ার API",shop:"শপ সেটিংস",pol:"রিটার্ন পলিসি",adm:"অ্যাডমিন ম্যানেজমেন্ট",log:"অডিট লগ"};
+const PERMS={dash:"ড্যাশবোর্ড",ord:"অর্ডার ম্যানেজমেন্ট",rep:"রিপোর্ট",pay:"পেমেন্ট ভেরিফিকেশন",prods:"প্রোডাক্ট ম্যানেজমেন্ট",catm:"ক্যাটাগরি ম্যানেজমেন্ট",dp:"ডেলিভারি ও পেমেন্ট",note:"নোটিশ ও ব্যানার",px:"পিক্সেল ও ট্র্যাকিং",cup:"কুপন ডিসকাউন্ট",cour:"কুরিয়ার API",shop:"শপ সেটিংস",pol:"রিটার্ন পলিসি",adm:"অ্যাডমিন ম্যানেজমেন্ট",log:"অডিট লগ"};
 const DEF=["dash","ord","rep","pay","prods","catm","dp","note","cup","shop","pol"];
 const defPerms=()=>Object.fromEntries(DEF.map(k=>[k,true]));
 const can=t=>role==="super"||perms[t]===true;
@@ -501,6 +513,7 @@ const persist=async()=>{await setDoc(doc(db,"settings","shop"),S);await log("স
 const saveS=run(async()=>{
   for(const e of fields()){const k=e.dataset.s;S[k]=e.type==="checkbox"?e.checked:e.type==="number"?(+e.value||0):e.value.trim()}
   for(const e of document.querySelectorAll("[data-l]"))S[e.dataset.l]=e.value.split("\n").map(x=>x.trim()).filter(Boolean);
+  for(const k of["pxFb","pxTt","pxGa","pxGtm"])S[k]=String(S[k]||"").replace(/[^A-Za-z0-9_-]/g,"");
   S.banners=BN.filter(b=>b&&b.img).slice(0,5);S.banner="";S.bannerLink="";
   if(S.hs&&S.he)S.hours=t12(S.hs)+" – "+t12(S.he);
   await persist();alert("সেভ হয়েছে");
