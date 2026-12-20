@@ -84,6 +84,13 @@ h1{font-size:30px;line-height:1.2;margin:6px 0 10px;letter-spacing:-.5px}
 /* sheet */
 #ov{position:fixed;inset:0;z-index:60;background:rgba(7,15,30,.55);display:flex;justify-content:flex-end}
 .sh{background:#fdf8f1;width:100%;max-width:520px;height:100%;overflow-y:auto;padding:16px 18px 40px}
+/* সূচিপত্র মেনু: বামে অর্ধেক স্ক্রিন, ডান পাশ ঝাপসা কাঁচ */
+#ov.half{justify-content:flex-start;background:rgba(7,15,30,.22);-webkit-backdrop-filter:blur(7px) saturate(130%);backdrop-filter:blur(7px) saturate(130%)}
+#ov.half .sh{width:50%;min-width:225px;max-width:340px;border-radius:0 24px 24px 0;padding:14px 14px 30px;box-shadow:8px 0 40px rgba(0,0,0,.28);animation:shin .28s cubic-bezier(.2,.8,.2,1)}
+@keyframes shin{from{transform:translateX(-100%)}}
+#ov.half .sh h3{font-size:22px}
+#ov.half .ml{font-size:15.5px;padding:14px 0}#ov.half .ml b{font-size:16px}
+#ov.half .ol{font-size:13.5px;padding:10px 8px}
 .sb{display:flex;justify-content:flex-end}.x{font-size:22px;padding:4px 8px}
 .sh h3{font-size:24px;margin:4px 0 12px;letter-spacing:-.3px}
 .ci{display:flex;gap:12px;align-items:center;padding:12px 0;border-bottom:1px solid var(--ln)}.ci>div{flex:1}.ci img{width:64px;height:64px;object-fit:cover;border-radius:10px;border:1px solid var(--ln)}
@@ -93,7 +100,7 @@ h1{font-size:30px;line-height:1.2;margin:6px 0 10px;letter-spacing:-.5px}
 .ml b{font-size:20px}
 .sh label{display:block;font-weight:600;margin-top:14px}
 .sh input,.sh select,.sh textarea{width:100%;padding:12px;margin-top:5px;border:1px solid var(--ln);border-radius:10px;background:#fff;outline:0}
-.sh input:focus,.sh textarea:focus{border-color:var(--ink)}
+.sh input:focus,.sh textarea:focus,.sh select:focus{border-color:var(--ink)}
 .sh label.rd{display:flex;gap:12px;align-items:center;border:2px solid var(--ln);border-radius:12px;padding:11px 12px;margin-top:8px;background:#fff;cursor:pointer;font-weight:500}
 .sh label.rd input{width:20px;height:20px;margin:0;padding:0;border:0;accent-color:var(--ink);flex:none}
 .sh label.rd:has(input:checked){border-color:var(--ink);background:#fff3c4}
@@ -122,12 +129,18 @@ footer p{margin:8px 0}footer b{color:#fff}
 #nv button{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:13px;font-weight:600;color:#0b1b33;position:relative;min-width:60px;text-shadow:0 0 6px rgba(255,255,255,.9)}
 #nv svg{width:26px;height:26px}#nv .on{color:var(--or);font-weight:700}
 #nv i{position:absolute;top:-8px;right:8px;background:var(--or);color:#fff;border-radius:99px;font-size:11px;min-width:19px;height:19px;display:grid;place-items:center;font-style:normal;font-weight:700;text-shadow:none}
-/* WhatsApp: রঙিন ঘূর্ণায়মান রিং, বাড়বে-কমবে */
-#wa{position:fixed;right:14px;bottom:96px;z-index:30;width:62px;height:62px;border-radius:50%;background:#25d366;border:0;display:grid;place-items:center;box-shadow:0 6px 18px rgba(0,0,0,.35)}
-#wa::before{content:"";position:absolute;inset:-6px;border-radius:50%;background:conic-gradient(#ff0080,#ff7a00,#ffd21f,#22c55e,#06b6d4,#6366f1,#d946ef,#ff0080);z-index:-1;animation:wp 2.2s ease-in-out infinite}
-#wa::after{content:"";position:absolute;inset:0;border-radius:50%;background:#25d366;z-index:-1}
-@keyframes wp{0%{transform:scale(.92) rotate(0)}50%{transform:scale(1.2) rotate(180deg)}100%{transform:scale(.92) rotate(360deg)}}
-#wa svg{width:32px;height:32px;fill:#fff;position:relative;z-index:1}
+/* WhatsApp: কাঁচের (glass) থিম — স্বচ্ছ সবুজ কাঁচ, ঝাপসা ব্যাকগ্রাউন্ড, হালকা শাইন */
+#wa{position:fixed;right:14px;bottom:96px;z-index:30;width:62px;height:62px;border-radius:50%;display:grid;place-items:center;overflow:hidden;isolation:isolate;
+  background:linear-gradient(145deg,rgba(37,211,102,.55),rgba(37,211,102,.18));
+  border:1.5px solid rgba(255,255,255,.65);
+  -webkit-backdrop-filter:blur(12px) saturate(180%);backdrop-filter:blur(12px) saturate(180%);
+  box-shadow:0 10px 26px rgba(0,0,0,.22),0 0 0 4px rgba(255,255,255,.14),inset 0 1px 0 rgba(255,255,255,.8),inset 0 -8px 14px rgba(37,211,102,.25);
+  transition:transform .15s}
+#wa:active{transform:scale(.94)}
+#wa::before{content:"";position:absolute;inset:0;border-radius:50%;pointer-events:none;z-index:0;background:linear-gradient(115deg,transparent 30%,rgba(255,255,255,.55) 48%,transparent 66%);transform:translateX(-120%);animation:wsh 4.5s ease-in-out infinite}
+@keyframes wsh{0%,55%{transform:translateX(-120%)}100%{transform:translateX(120%)}}
+#wa::after{content:"";position:absolute;top:5px;left:9px;width:30px;height:15px;border-radius:50%;background:linear-gradient(rgba(255,255,255,.55),rgba(255,255,255,0));pointer-events:none;z-index:0}
+#wa svg{width:32px;height:32px;fill:#fff;position:relative;z-index:1;filter:drop-shadow(0 2px 4px rgba(0,80,30,.45))}
 #tt{position:fixed;left:50%;bottom:110px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 18px;border-radius:99px;z-index:70;font-size:14px}
 @media(min-width:700px){.g{grid-template-columns:repeat(3,1fr)}}
 @media(min-width:1000px){main{max-width:1100px}.g{grid-template-columns:repeat(4,1fr)}}
@@ -220,11 +233,46 @@ const oos=p=>p.qty!=null&&p.qty<=0;
 const find=id=>P.find(p=>String(p.id)===String(id));
 const toast=t=>{const e=document.createElement("div");e.id="tt";e.textContent=t;document.body.append(e);setTimeout(()=>e.remove(),1600)};
 const cnt=()=>{const n=cart.reduce((a,c)=>a+c.q,0);for(const i of["cn","cn2"]){$(i).textContent=n;$(i).hidden=!n}};
-const sheet=h=>{$("ov").innerHTML=`<div class="sh"><div class="sb"><button class="x" data-x>✕</button></div>${h}</div>`;$("ov").hidden=false;document.body.style.overflow="hidden"};
-const close=()=>{$("ov").hidden=true;$("ov").innerHTML="";document.body.style.overflow=""};
+/* sheet(h,true) = বামে অর্ধেক প্যানেল + ডানে ঝাপসা ব্যাকগ্রাউন্ড (সূচিপত্র মেনুর জন্য) */
+const sheet=(h,half)=>{$("ov").className=half?"half":"";$("ov").innerHTML=`<div class="sh"><div class="sb"><button class="x" data-x>✕</button></div>${h}</div>`;$("ov").hidden=false;document.body.style.overflow="hidden"};
+const close=()=>{$("ov").hidden=true;$("ov").className="";$("ov").innerHTML="";document.body.style.overflow=""};
 const nav=n=>{for(const i of[1,2,3,4])$("n"+i).classList.toggle("on",i===n)};
 const sub=()=>cart.reduce((t,c)=>t+(find(c.id)?.price||0)*c.q,0);
 const ICO=`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4h2l2.5 11h10L20 7H6.5"/><circle cx="9" cy="19" r="1.5"/><circle cx="17" cy="19" r="1.5"/></svg>`;
+
+/* ---- বাংলাদেশ: বিভাগ → জেলা → থানা/উপজেলা ---- */
+const GEOS={
+"ঢাকা":"ঢাকা:ধানমন্ডি,মোহাম্মদপুর,গুলশান,বনানী,বাড্ডা,রামপুরা,খিলগাঁও,মতিঝিল,পল্টন,শাহবাগ,তেজগাঁও,কলাবাগান,নিউমার্কেট,মিরপুর,পল্লবী,কাফরুল,শাহ আলী,উত্তরা পূর্ব,উত্তরা পশ্চিম,দক্ষিণখান,উত্তরখান,খিলক্ষেত,বিমানবন্দর,হাতিরঝিল,সবুজবাগ,মুগদা,বাসাবো,ডেমরা,যাত্রাবাড়ী,কদমতলী,শ্যামপুর,কামরাঙ্গীরচর,লালবাগ,হাজারীবাগ,কোতোয়ালি,সূত্রাপুর,গেণ্ডারিয়া,ওয়ারী,বংশাল,চকবাজার,শেরেবাংলা নগর,আদাবর,ভাষানটেক,ক্যান্টনমেন্ট,তুরাগ,রমনা,সাভার,ধামরাই,কেরানীগঞ্জ,নবাবগঞ্জ,দোহার;গাজীপুর:গাজীপুর সদর,টঙ্গী,কালিয়াকৈর,কালীগঞ্জ,কাপাসিয়া,শ্রীপুর;নারায়ণগঞ্জ:নারায়ণগঞ্জ সদর,ফতুল্লা,সিদ্ধিরগঞ্জ,বন্দর,আড়াইহাজার,রূপগঞ্জ,সোনারগাঁও;নরসিংদী:নরসিংদী সদর,বেলাব,মনোহরদী,পলাশ,রায়পুরা,শিবপুর;মানিকগঞ্জ:মানিকগঞ্জ সদর,সিংগাইর,সাটুরিয়া,হরিরামপুর,ঘিওর,শিবালয়,দৌলতপুর;মুন্সীগঞ্জ:মুন্সীগঞ্জ সদর,শ্রীনগর,সিরাজদিখান,লৌহজং,গজারিয়া,টংগিবাড়ি;কিশোরগঞ্জ:কিশোরগঞ্জ সদর,অষ্টগ্রাম,বাজিতপুর,ভৈরব,হোসেনপুর,ইটনা,করিমগঞ্জ,কটিয়াদী,কুলিয়ারচর,মিঠামইন,নিকলী,পাকুন্দিয়া,তাড়াইল;টাঙ্গাইল:টাঙ্গাইল সদর,বাসাইল,ভূঞাপুর,দেলদুয়ার,ঘাটাইল,গোপালপুর,কালিহাতী,মধুপুর,মির্জাপুর,নাগরপুর,সখিপুর,ধনবাড়ী;ফরিদপুর:ফরিদপুর সদর,আলফাডাঙ্গা,ভাঙ্গা,বোয়ালমারী,চরভদ্রাসন,মধুখালী,নগরকান্দা,সদরপুর,সালথা;রাজবাড়ী:রাজবাড়ী সদর,বালিয়াকান্দি,গোয়ালন্দ,কালুখালী,পাংশা;গোপালগঞ্জ:গোপালগঞ্জ সদর,কাশিয়ানী,কোটালীপাড়া,মুকসুদপুর,টুঙ্গিপাড়া;মাদারীপুর:মাদারীপুর সদর,কালকিনি,রাজৈর,শিবচর,ডাসার;শরীয়তপুর:শরীয়তপুর সদর,ভেদরগঞ্জ,ডামুড্যা,গোসাইরহাট,নড়িয়া,জাজিরা",
+"চট্টগ্রাম":"চট্টগ্রাম:কোতোয়ালী,পাঁচলাইশ,খুলশী,ডাবলমুরিং,বন্দর,পতেঙ্গা,বায়েজিদ বোস্তামী,চান্দগাঁও,হালিশহর,আকবর শাহ,বাকলিয়া,চকবাজার,কর্ণফুলী,আনোয়ারা,বাঁশখালী,বোয়ালখালী,চন্দনাইশ,ফটিকছড়ি,হাটহাজারী,লোহাগাড়া,মীরসরাই,পটিয়া,রাঙ্গুনিয়া,রাউজান,সন্দ্বীপ,সাতকানিয়া,সীতাকুণ্ড;কক্সবাজার:কক্সবাজার সদর,চকরিয়া,কুতুবদিয়া,উখিয়া,মহেশখালী,পেকুয়া,রামু,টেকনাফ,ঈদগাঁও;কুমিল্লা:কুমিল্লা সদর,কুমিল্লা সদর দক্ষিণ,আদর্শ সদর,বরুড়া,ব্রাহ্মণপাড়া,বুড়িচং,চান্দিনা,চৌদ্দগ্রাম,দাউদকান্দি,দেবিদ্বার,হোমনা,লাকসাম,লালমাই,মনোহরগঞ্জ,মেঘনা,মুরাদনগর,নাঙ্গলকোট,তিতাস;ফেনী:ফেনী সদর,ছাগলনাইয়া,দাগনভূঞা,ফুলগাজী,পরশুরাম,সোনাগাজী;ব্রাহ্মণবাড়িয়া:ব্রাহ্মণবাড়িয়া সদর,আখাউড়া,আশুগঞ্জ,বাঞ্ছারামপুর,বিজয়নগর,কসবা,নবীনগর,নাসিরনগর,সরাইল;রাঙ্গামাটি:রাঙ্গামাটি সদর,বাঘাইছড়ি,বরকল,জুরাছড়ি,কাপ্তাই,কাউখালী,লংগদু,নানিয়ারচর,রাজস্থলী,বিলাইছড়ি;নোয়াখালী:নোয়াখালী সদর (সুধারাম),বেগমগঞ্জ,চাটখিল,কোম্পানীগঞ্জ,হাতিয়া,কবিরহাট,সেনবাগ,সোনাইমুড়ী,সুবর্ণচর;চাঁদপুর:চাঁদপুর সদর,ফরিদগঞ্জ,হাইমচর,হাজীগঞ্জ,কচুয়া,মতলব উত্তর,মতলব দক্ষিণ,শাহরাস্তি;লক্ষ্মীপুর:লক্ষ্মীপুর সদর,কমলনগর,রামগঞ্জ,রামগতি,রায়পুর;খাগড়াছড়ি:খাগড়াছড়ি সদর,দীঘিনালা,লক্ষ্মীছড়ি,মহালছড়ি,মানিকছড়ি,মাটিরাঙ্গা,পানছড়ি,রামগড়,গুইমারা;বান্দরবান:বান্দরবান সদর,আলীকদম,লামা,নাইক্ষ্যংছড়ি,রোয়াংছড়ি,রুমা,থানচি",
+"রাজশাহী":"রাজশাহী:বোয়ালিয়া,মতিহার,রাজপাড়া,শাহমখদুম,বাঘা,বাগমারা,চারঘাট,দুর্গাপুর,গোদাগাড়ী,মোহনপুর,পবা,পুঠিয়া,তানোর;বগুড়া:বগুড়া সদর,আদমদীঘি,ধুনট,দুপচাঁচিয়া,গাবতলী,কাহালু,নন্দীগ্রাম,শাজাহানপুর,শেরপুর,শিবগঞ্জ,সোনাতলা;জয়পুরহাট:জয়পুরহাট সদর,আক্কেলপুর,কালাই,ক্ষেতলাল,পাঁচবিবি;নওগাঁ:নওগাঁ সদর,আত্রাই,বদলগাছী,ধামইরহাট,মান্দা,মহাদেবপুর,নিয়ামতপুর,পত্নীতলা,পোরশা,রানীনগর,সাপাহার;নাটোর:নাটোর সদর,বাগাতিপাড়া,বড়াইগ্রাম,গুরুদাসপুর,লালপুর,সিংড়া,নলডাঙ্গা;চাঁপাইনবাবগঞ্জ:চাঁপাইনবাবগঞ্জ সদর,ভোলাহাট,গোমস্তাপুর,নাচোল,শিবগঞ্জ;পাবনা:পাবনা সদর,আটঘরিয়া,বেড়া,ভাঙ্গুড়া,চাটমোহর,ফরিদপুর,ঈশ্বরদী,সাঁথিয়া,সুজানগর;সিরাজগঞ্জ:সিরাজগঞ্জ সদর,বেলকুচি,চৌহালী,কামারখন্দ,কাজীপুর,রায়গঞ্জ,শাহজাদপুর,তাড়াশ,উল্লাপাড়া",
+"খুলনা":"খুলনা:খুলনা সদর,সোনাডাঙ্গা,খালিশপুর,দৌলতপুর,খান জাহান আলী,বটিয়াঘাটা,ডুমুরিয়া,দিঘলিয়া,দাকোপ,ফুলতলা,কয়রা,পাইকগাছা,রূপসা,তেরখাদা;বাগেরহাট:বাগেরহাট সদর,চিতলমারী,ফকিরহাট,কচুয়া,মোল্লাহাট,মোংলা,মোড়েলগঞ্জ,রামপাল,শরণখোলা;চুয়াডাঙ্গা:চুয়াডাঙ্গা সদর,আলমডাঙ্গা,দামুড়হুদা,জীবননগর;যশোর:যশোর সদর,অভয়নগর,বাঘারপাড়া,চৌগাছা,ঝিকরগাছা,কেশবপুর,মণিরামপুর,শার্শা;ঝিনাইদহ:ঝিনাইদহ সদর,কালীগঞ্জ,কোটচাঁদপুর,মহেশপুর,শৈলকুপা,হরিণাকুন্ডু;কুষ্টিয়া:কুষ্টিয়া সদর,ভেড়ামারা,দৌলতপুর,খোকসা,কুমারখালী,মিরপুর;মাগুরা:মাগুরা সদর,মহম্মদপুর,শালিখা,শ্রীপুর;মেহেরপুর:মেহেরপুর সদর,গাংনী,মুজিবনগর;নড়াইল:নড়াইল সদর,কালিয়া,লোহাগড়া,নড়াগাতি;সাতক্ষীরা:সাতক্ষীরা সদর,আশাশুনি,দেবহাটা,কলারোয়া,কালীগঞ্জ,শ্যামনগর,তালা",
+"বরিশাল":"বরিশাল:বরিশাল সদর (কোতোয়ালী),আগৈলঝাড়া,বাবুগঞ্জ,বাকেরগঞ্জ,বানারীপাড়া,গৌরনদী,হিজলা,মেহেন্দিগঞ্জ,মুলাদী,উজিরপুর;বরগুনা:বরগুনা সদর,আমতলী,বামনা,বেতাগী,পাথরঘাটা,তালতলী;ভোলা:ভোলা সদর,বোরহানউদ্দিন,চরফ্যাশন,দৌলতখান,লালমোহন,মনপুরা,তজুমদ্দিন;ঝালকাঠি:ঝালকাঠি সদর,কাঠালিয়া,নলছিটি,রাজাপুর;পটুয়াখালী:পটুয়াখালী সদর,বাউফল,দশমিনা,দুমকী,গলাচিপা,কলাপাড়া,মির্জাগঞ্জ,রাঙ্গাবালী;পিরোজপুর:পিরোজপুর সদর,ভান্ডারিয়া,কাউখালী,মঠবাড়িয়া,নাজিরপুর,নেছারাবাদ,জিয়ানগর",
+"সিলেট":"সিলেট:সিলেট সদর,বালাগঞ্জ,বিয়ানীবাজার,বিশ্বনাথ,কোম্পানীগঞ্জ,দক্ষিণ সুরমা,ফেঞ্চুগঞ্জ,গোলাপগঞ্জ,গোয়াইনঘাট,জৈন্তাপুর,কানাইঘাট,ওসমানীনগর,জকিগঞ্জ;হবিগঞ্জ:হবিগঞ্জ সদর,আজমিরীগঞ্জ,বাহুবল,বানিয়াচং,চুনারুঘাট,লাখাই,মাধবপুর,নবীগঞ্জ,শায়েস্তাগঞ্জ;মৌলভীবাজার:মৌলভীবাজার সদর,বড়লেখা,জুড়ী,কমলগঞ্জ,কুলাউড়া,রাজনগর,শ্রীমঙ্গল;সুনামগঞ্জ:সুনামগঞ্জ সদর,বিশ্বম্ভরপুর,ছাতক,দক্ষিণ সুনামগঞ্জ,দিরাই,ধর্মপাশা,দোয়ারাবাজার,জগন্নাথপুর,জামালগঞ্জ,শাল্লা,তাহিরপুর",
+"রংপুর":"রংপুর:রংপুর সদর,বদরগঞ্জ,গঙ্গাচড়া,কাউনিয়া,মিঠাপুকুর,পীরগাছা,পীরগঞ্জ,তারাগঞ্জ;দিনাজপুর:দিনাজপুর সদর,বিরামপুর,বীরগঞ্জ,বিরল,বোচাগঞ্জ,চিরিরবন্দর,ফুলবাড়ী,ঘোড়াঘাট,হাকিমপুর,কাহারোল,খানসামা,নবাবগঞ্জ,পার্বতীপুর;গাইবান্ধা:গাইবান্ধা সদর,ফুলছড়ি,গোবিন্দগঞ্জ,পলাশবাড়ী,সাদুল্লাপুর,সাঘাটা,সুন্দরগঞ্জ;কুড়িগ্রাম:কুড়িগ্রাম সদর,ভুরুঙ্গামারী,চিলমারী,ফুলবাড়ী,নাগেশ্বরী,রাজারহাট,রাজিবপুর,রৌমারী,উলিপুর;লালমনিরহাট:লালমনিরহাট সদর,আদিতমারী,হাতীবান্ধা,কালীগঞ্জ,পাটগ্রাম;নীলফামারী:নীলফামারী সদর,ডিমলা,ডোমার,জলঢাকা,কিশোরগঞ্জ,সৈয়দপুর;পঞ্চগড়:পঞ্চগড় সদর,আটোয়ারী,বোদা,দেবীগঞ্জ,তেঁতুলিয়া;ঠাকুরগাঁও:ঠাকুরগাঁও সদর,বালিয়াডাঙ্গী,হরিপুর,পীরগঞ্জ,রাণীশংকৈল",
+"ময়মনসিংহ":"ময়মনসিংহ:ময়মনসিংহ সদর,ভালুকা,ধোবাউড়া,ফুলবাড়িয়া,গফরগাঁও,গৌরীপুর,হালুয়াঘাট,ঈশ্বরগঞ্জ,মুক্তাগাছা,নান্দাইল,ফুলপুর,তারাকান্দা,ত্রিশাল;জামালপুর:জামালপুর সদর,বকশীগঞ্জ,দেওয়ানগঞ্জ,ইসলামপুর,মাদারগঞ্জ,মেলান্দহ,সরিষাবাড়ী;নেত্রকোণা:নেত্রকোণা সদর,আটপাড়া,বারহাট্টা,দুর্গাপুর,কলমাকান্দা,কেন্দুয়া,খালিয়াজুরী,মদন,মোহনগঞ্জ,পূর্বধলা;শেরপুর:শেরপুর সদর,ঝিনাইগাতী,নকলা,নালিতাবাড়ী,শ্রীবরদী"
+};
+const GEO={};for(const [dv,s] of Object.entries(GEOS)){GEO[dv]={};for(const x of s.split(";")){const i=x.indexOf(":");GEO[dv][x.slice(0,i)]=x.slice(i+1).split(",")}}
+/* ঢাকা জেলার যেসব এলাকা ঢাকা সিটির বাইরে ধরা হবে */
+const OUTD=new Set(["সাভার","ধামরাই","কেরানীগঞ্জ","নবাবগঞ্জ","দোহার"]);
+const opts=(a,ph)=>`<option value="">${ph}</option>`+a.map(x=>`<option value="${esc(x)}">${esc(x)}</option>`).join("");
+function fillDist(){
+  const dv=$("gv").value;
+  $("gd").innerHTML=opts(dv?Object.keys(GEO[dv]):[],"জেলা সিলেক্ট করুন");
+  $("gt").innerHTML=opts([],"থানা / উপজেলা সিলেক্ট করুন");
+}
+function fillThana(){
+  const dv=$("gv").value,ds=$("gd").value;
+  $("gt").innerHTML=opts(dv&&ds?GEO[dv][ds]:[],"থানা / উপজেলা সিলেক্ট করুন");
+  autoArea();
+}
+/* জেলা/থানা অনুযায়ী ডেলিভারি এলাকা নিজে থেকে ঠিক হবে */
+function autoArea(){
+  const ds=$("gd").value,th=$("gt").value;
+  if(!ds)return;
+  const out=ds!=="ঢাকা"||OUTD.has(th);
+  const r=document.querySelector(`input[name=ar][value="${out?"out":"in"}"]`);
+  if(r)r.checked=true;
+}
 
 /* ---- social logos (আসল ব্র্যান্ড লোগো) ---- */
 const SOI={
@@ -393,7 +441,10 @@ function checkout(){
   sheet(`<h3>অর্ডার করুন</h3><small style="color:var(--mut)">আপনার তথ্য দিন। পাঠানোর আগে আমরা ফোন করে কনফার্ম করব।</small>
   <label>আপনার নাম<input id="fn" autocomplete="name"></label>
   <label>মোবাইল নম্বর<input id="fp" type="tel" inputmode="numeric" placeholder="01XXXXXXXXX" autocomplete="tel"></label>
-  <label>পূর্ণ ঠিকানা<textarea id="fa" rows="3" placeholder="বাসা, রোড, এলাকা, জেলা"></textarea></label>
+  <label>বিভাগ<select id="gv">${opts(Object.keys(GEO),"বিভাগ সিলেক্ট করুন")}</select></label>
+  <label>জেলা<select id="gd">${opts([],"জেলা সিলেক্ট করুন")}</select></label>
+  <label>থানা / উপজেলা<select id="gt">${opts([],"থানা / উপজেলা সিলেক্ট করুন")}</select></label>
+  <label>বাসা, রোড, এলাকা<textarea id="fa" rows="3" placeholder="বাসা/হোল্ডিং নম্বর, রোড, গ্রাম/মহল্লা, ল্যান্ডমার্ক"></textarea></label>
   <label>ডেলিভারি এলাকা</label>
   <label class="rd"><input type="radio" name="ar" value="in" checked><span>ঢাকা সিটির ভিতরে<br><small style="color:var(--mut)">১-২ দিন</small></span><b>${fm(dIn)}</b></label>
   <label class="rd"><input type="radio" name="ar" value="out"><span>ঢাকা সিটির বাইরে<br><small style="color:var(--mut)">৩-৪ দিন</small></span><b>${fm(dOut)}</b></label>
@@ -428,17 +479,22 @@ function coupon(){
   $("cm").innerHTML=`<div class="nb" style="background:${ok?"#d9f2e3":"#fde7ec"}">${msg}</div>`;upd();
 }
 async function place(){
-  const name=$("fn").value.trim(),phone=$("fp").value.trim(),address=$("fa").value.trim(),m=ck("pm"),trx=$("tx")?.value.trim()||"";
+  const name=$("fn").value.trim(),phone=$("fp").value.trim(),street=$("fa").value.trim(),m=ck("pm"),trx=$("tx")?.value.trim()||"";
+  const dv=$("gv").value,ds=$("gd").value,th=$("gt").value;
   const er=t=>$("er").textContent=t;
   if(!name)return er("আপনার নাম দিন");
   if(!/^01\d{9}$/.test(phone))return er("সঠিক ১১ সংখ্যার মোবাইল নম্বর দিন");
-  if(address.length<8)return er("পূর্ণ ঠিকানা দিন");
+  if(!dv)return er("বিভাগ সিলেক্ট করুন");
+  if(!ds)return er("জেলা সিলেক্ট করুন");
+  if(!th)return er("থানা / উপজেলা সিলেক্ট করুন");
+  if(street.length<5)return er("বাসা, রোড ও এলাকার নাম লিখুন");
   if(m!=="cod"&&trx.length<5)return er("পেমেন্টের TrxID দিন");
+  const address=`${street}, ${th}, ${ds}, ${dv}`;
   const {t,dl}=tots(),orderNo="ORD"+Date.now().toString().slice(-7),id=orderNo+"_"+Math.random().toString(36).slice(2,7);
   const items=cart.map(c=>({c,p:find(c.id)})).filter(x=>x.p).map(({c,p})=>({id:p.id,name:p.name,qty:c.q,price:p.price}));
   $("ok").disabled=true;$("ok").textContent="অপেক্ষা করুন...";
   try{
-    await setDoc(doc(db,"orders",id),{orderNo,name,phone,address,area:ck("ar"),delivery:dl,total:t,items,promo:co.code||"",method:m,trx,note:$("fnote").value.trim(),status:"pending",pay:"unpaid",createdAt:serverTimestamp()});
+    await setDoc(doc(db,"orders",id),{orderNo,name,phone,address,street,division:dv,district:ds,thana:th,area:ck("ar"),delivery:dl,total:t,items,promo:co.code||"",method:m,trx,note:$("fnote").value.trim(),status:"pending",pay:"unpaid",createdAt:serverTimestamp()});
     track("Purchase",{items:items.map(i=>({id:i.id,name:i.name,price:i.price,q:i.qty})),value:t,tx:orderNo});
     cart=[];saveCart();
     sheet(`<div style="text-align:center;padding:40px 0"><div style="font-size:60px">✅</div><h3>অর্ডার সফল হয়েছে!</h3><p>আপনার অর্ডার নম্বর <b>${orderNo}</b></p><p style="color:var(--mut);margin-top:8px">আমরা শীঘ্রই ফোন করে কনফার্ম করব।</p><button class="dk w" data-x>ঠিক আছে</button></div>`);
@@ -449,7 +505,7 @@ async function place(){
 function menu(){
   nav(2);const A=act(),cm=catMap();
   sheet(`<h3>সূচিপত্র</h3>`+[["all","সব পণ্য",A.length],...Object.entries(cm).map(([k,v])=>[k,v,A.filter(p=>p.cat===k).length]).filter(t=>t[2])].map(([k,v,n])=>`<button class="ml" data-cat="${esc(k)}"><span>${esc(v)}</span><b>${n}</b></button>`).join("")+
-  (S.phone?`<a class="ol w" style="text-align:center;text-decoration:none" href="tel:${esc(S.phone)}">📞 কল করুন ${esc(S.phone)}</a>`:"")+(waLink()?`<a class="ol w" style="text-align:center;text-decoration:none" target="_blank" rel="noopener" href="${esc(waLink())}">💬 WhatsApp</a>`:""));
+  (S.phone?`<a class="ol w" style="text-align:center;text-decoration:none" href="tel:${esc(S.phone)}">📞 কল করুন ${esc(S.phone)}</a>`:"")+(waLink()?`<a class="ol w" style="text-align:center;text-decoration:none" target="_blank" rel="noopener" href="${esc(waLink())}">💬 WhatsApp</a>`:""),true);
 }
 function searchV(){
   nav(3);sheet(`<h3>পণ্য খুঁজুন</h3><input id="sq" placeholder="পণ্য, ব্র্যান্ড বা কোড" autocomplete="off"><div id="sr"></div>`);
@@ -542,8 +598,12 @@ document.addEventListener("input",e=>{
   if(e.target.id==="sq")$("sr").innerHTML=e.target.value.trim()?found(e.target.value.trim()).map(p=>`<button class="rs" data-go="${esc(p.id)}">${p.img?`<img src="${esc(p.img)}" alt="">`:""}<div><b>${esc(p.name)}</b><br>${fm(p.price)}</div></button>`).join("")||`<p class="em">কিছু পাওয়া যায়নি</p>`:"";
 });
 document.addEventListener("change",e=>{
-  if(e.target.id==="so"){sort=e.target.value;home()}
-  if(e.target.name==="ar"||e.target.name==="pm")upd();
+  const id=e.target.id;
+  if(id==="so"){sort=e.target.value;home()}
+  if(id==="gv"){fillDist();}
+  if(id==="gd"){fillThana();}
+  if(id==="gt"){autoArea();}
+  if(e.target.name==="ar"||e.target.name==="pm"||id==="gd"||id==="gt")upd();
 });
 $("bm").onclick=$("n2").onclick=menu;$("bs").onclick=$("n3").onclick=searchV;$("bc").onclick=$("n4").onclick=cartV;
 $("n1").onclick=()=>{close();cat="all";if(location.hash)location.hash="";else home();scrollTo(0,0)};
