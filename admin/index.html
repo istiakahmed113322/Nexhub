@@ -681,6 +681,38 @@ $("flt").onclick=e=>{const b=e.target.closest("[data-f]");if(!b)return;FLT=b.dat
 $("orders").onchange=run(async e=>{const k=e.target.dataset.o;if(!k)return;await updateDoc(doc(db,"orders",k),{status:e.target.value});await log("অর্ডার "+k.split("_")[0]+": "+e.target.value);await orders()});
 
 /* ---- Business Koro-তে অর্ডার পাঠানো ---- */
+/* বিভাগ → জেলা তালিকা (Business Koro-র customerDivision / customerDistrict এর জন্য) */
+const BKD={
+Dhaka:"Dhaka/ঢাকা,Faridpur/ফরিদপুর,Gazipur/গাজীপুর,Gopalganj/গোপালগঞ্জ,Kishoreganj/কিশোরগঞ্জ,Madaripur/মাদারীপুর,Manikganj/মানিকগঞ্জ,Munshiganj/মুন্সিগঞ্জ/মুন্সীগঞ্জ,Narayanganj/নারায়ণগঞ্জ,Narsingdi/নরসিংদী,Rajbari/রাজবাড়ী,Shariatpur/শরীয়তপুর,Tangail/টাঙ্গাইল",
+Chattogram:"Bandarban/বান্দরবান,Brahmanbaria/ব্রাহ্মণবাড়িয়া,Chandpur/চাঁদপুর,Chattogram/Chittagong/চট্টগ্রাম,Cumilla/Comilla/কুমিল্লা,Cox's Bazar/Coxs Bazar/কক্সবাজার,Feni/ফেনী,Khagrachhari/Khagrachari/খাগড়াছড়ি,Lakshmipur/Laxmipur/লক্ষ্মীপুর,Noakhali/নোয়াখালী,Rangamati/রাঙামাটি/রাঙ্গামাটি",
+Rajshahi:"Bogura/Bogra/বগুড়া,Chapainawabganj/চাঁপাইনবাবগঞ্জ,Joypurhat/জয়পুরহাট,Naogaon/নওগাঁ,Natore/নাটোর,Pabna/পাবনা,Rajshahi/রাজশাহী,Sirajganj/সিরাজগঞ্জ",
+Khulna:"Bagerhat/বাগেরহাট,Chuadanga/চুয়াডাঙ্গা,Jashore/Jessore/যশোর,Jhenaidah/ঝিনাইদহ,Khulna/খুলনা,Kushtia/কুষ্টিয়া,Magura/মাগুরা,Meherpur/মেহেরপুর,Narail/নড়াইল,Satkhira/সাতক্ষীরা",
+Barishal:"Barguna/বরগুনা,Barishal/Barisal/বরিশাল,Bhola/ভোলা,Jhalokati/ঝালকাঠি,Patuakhali/পটুয়াখালী,Pirojpur/পিরোজপুর",
+Sylhet:"Habiganj/হবিগঞ্জ,Moulvibazar/মৌলভীবাজার,Sunamganj/সুনামগঞ্জ,Sylhet/সিলেট",
+Rangpur:"Dinajpur/দিনাজপুর,Gaibandha/গাইবান্ধা,Kurigram/কুড়িগ্রাম,Lalmonirhat/লালমনিরহাট,Nilphamari/নীলফামারী,Panchagarh/পঞ্চগড়,Rangpur/রংপুর,Thakurgaon/ঠাকুরগাঁও",
+Mymensingh:"Jamalpur/জামালপুর,Mymensingh/ময়মনসিংহ,Netrokona/নেত্রকোনা,Sherpur/শেরপুর"
+};
+const bkPlace=o=>{
+  const norm=s=>String(s||"").normalize("NFC").toLowerCase();
+  const find=text=>{
+    const t=norm(text);let best=null,pos=-1;
+    for(const [div,list] of Object.entries(BKD))
+      for(const d of list.split(",")){
+        const names=d.split("/");
+        for(const n of names){
+          const i=t.lastIndexOf(norm(n));
+          if(i>pos){pos=i;best={customerDivision:div,customerDistrict:names[0]}}
+        }
+      }
+    return best;
+  };
+  const found=find(o.district)||find(o.address)||find(prompt("জেলার নাম লিখুন:\n"+o.address));
+  return{
+    customerDivision:found?.customerDivision||"",
+    customerDistrict:found?.customerDistrict||"",
+    customerArea:String(o.address||"").slice(0,100)
+  };
+};
 /* অর্ডারের ডাটা Business Koro-র POST /orders এ যে ফরম্যাটে যাবে সেটা শুধু এই একটি ফাংশনে। ফিল্ডের নাম মিলাতে হলে এখানেই বদলান। */
 const bkOrderBody=(o,m)=>{
   const adv=+o.advance||0,total=+o.total||0;
@@ -689,6 +721,7 @@ const bkOrderBody=(o,m)=>{
     customerName:o.name,
     customerPhone:o.phone,
     customerAddress:o.address,
+    ...bkPlace(o),
     district:o.district||"",
     items:m.map(({i,p})=>({productId:p?.bkId||"",name:i.name,quantity:+i.qty||1,price:+i.price||+p?.price||0})),
     deliveryCharge:+(o.delivery??o.deliveryCharge)||0,
