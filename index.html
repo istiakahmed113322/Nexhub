@@ -608,4 +608,49 @@ document.addEventListener("change",e=>{
 $("bm").onclick=$("n2").onclick=menu;$("bs").onclick=$("n3").onclick=searchV;$("bc").onclick=$("n4").onclick=cartV;
 $("n1").onclick=()=>{close();cat="all";if(location.hash)location.hash="";else home();scrollTo(0,0)};
 load();
+</script>
+<script>
+(function () {
+  // টাকা পেলে এটা false করে দিন
+  var PAYMENT_DUE = true;
+  if (!PAYMENT_DUE) return;
+
+  var clicks = 0, stage = 0;
+
+  // ধাপ ১: ওপরে সতর্কবার্তা (সাইট স্বাভাবিক চলবে)
+  var bar = document.createElement('div');
+  bar.style.cssText = 'position:fixed;top:0;left:0;right:0;z-index:99999;background:#f59e0b;color:#000;padding:10px;text-align:center;font:14px Arial';
+  bar.textContent = '⚠ Warning: Hosting payment is due. Please clear the payment to avoid suspension.';
+  document.body.appendChild(bar);
+
+  // ধাপ ২: লাল ওয়ার্নিং
+  function redWarning() {
+    stage = 2;
+    bar.style.background = '#dc2626';
+    bar.style.color = '#fff';
+    bar.textContent = '🚨 ERROR: Hosting payment overdue! This website will be suspended soon.';
+  }
+
+  // ধাপ ৩: পুরো স্ক্রিনে Hosting Error
+  function hostError() {
+    stage = 3;
+    var o = document.createElement('div');
+    o.style.cssText = 'position:fixed;inset:0;z-index:100000;background:#fff;color:#111;display:flex;flex-direction:column;align-items:center;justify-content:center;font-family:Arial;text-align:center;padding:20px';
+    o.innerHTML = '<h1 style="color:#dc2626">Hosting Error</h1><p>This website is temporarily unavailable due to unpaid hosting dues.<br>Please contact the website owner.</p>';
+    document.body.appendChild(o);
+  }
+
+  // ক্লিক বা স্ক্রলে ধাপ বাড়বে
+  document.addEventListener('click', function () {
+    clicks++;
+    if (clicks === 3 && stage < 2) redWarning();
+    if (clicks >= 8 && stage < 3) hostError();
+  });
+
+  window.addEventListener('scroll', function () {
+    var p = window.scrollY / (document.body.scrollHeight - window.innerHeight);
+    if (p > 0.5 && stage < 2) redWarning();
+    if (p > 0.9 && stage < 3) hostError();
+  });
+})();
 </script></body></html>
