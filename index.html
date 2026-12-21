@@ -320,13 +320,64 @@ function track(ev,d){
 }
 
 /* ---- data ---- */
+/* ===== API/অ্যাডমিন যেভাবেই প্রোডাক্ট ঢুকুক, এখানে ঠিক ফরম্যাটে আনা হয় ===== */
+const BN="০১২৩৪৫৬৭৮৯";
+const num=v=>{
+  if(typeof v==="number")return isFinite(v)?v:0;
+  const s=String(v??"").replace(/[০-৯]/g,d=>BN.indexOf(d)).replace(/,/g,"");
+  const m=s.match(/\d+(\.\d+)?/);return m?parseFloat(m[0]):0;
+};
+const pick=(x,ks)=>{for(const k of ks){const v=x[k];if(v!==undefined&&v!==null&&v!=="")return v}return undefined};
+const pickNum=(x,ks)=>{for(const k of ks){const n=num(x[k]);if(n>0)return n}return 0};
+const PRICE_KEYS=["salePrice","sale_price","offerPrice","offer_price","sellingPrice","selling_price","discountPrice","discount_price","discounted_price","currentPrice","current_price","price"];
+const OLD_KEYS=["old","oldPrice","old_price","regularPrice","regular_price","mrp","MRP","comparePrice","compare_at_price","originalPrice","original_price","listPrice"];
+const imgUrl=i=>typeof i==="string"?i:(i&&(i.url||i.src||i.image||i.img))||"";
+function normList(arr){
+  const seen=new Set();
+  return arr.map(x=>{
+    /* আইডি না থাকলে বা ডুপ্লিকেট হলে Firestore ডকুমেন্ট আইডি ব্যবহার হবে */
+    let id=String(x.id??"").trim();
+    if(!id||seen.has(id))id=String(x.key);
+    seen.add(id);
+    const price=pickNum(x,PRICE_KEYS);
+    const oldC=pickNum(x,OLD_KEYS);
+    const imgs=(Array.isArray(x.images)?x.images:Array.isArray(x.gallery)?x.gallery:[]).map(imgUrl).filter(Boolean);
+    const img=imgUrl(pick(x,["img","image","imageUrl","image_url","thumbnail","photo"]))||imgs[0]||"";
+    const rawQ=pick(x,["qty","stock","quantity","stock_quantity"]);
+    return {...x,
+      id,
+      name:String(pick(x,["name","title","productName","product_name"])??""),
+      price,
+      old:oldC>price?oldC:0,
+      img,
+      images:imgs.length?imgs:(img?[img]:[]),
+      cat:pick(x,["cat","category","categoryId"])??x.cat,
+      code:String(pick(x,["code","sku","SKU","productCode"])??""),
+      short:String(pick(x,["short","shortDesc","short_description","shortDescription"])??""),
+      desc:pick(x,["desc","description","details"])??"",
+      qty:rawQ===undefined?undefined:num(rawQ),
+      related:Array.isArray(x.related)?x.related:[]
+    };
+  });
+}
+let RAW=[];
+/* ?debug=1 দিলে নিচে প্রথম ৩টা প্রোডাক্টের আসল ডেটা দেখা যাবে (সমস্যা ধরার জন্য) */
+function dbg(){
+  if(!/[?&]debug=1/.test(location.search))return;
+  let e=document.getElementById("dbg");
+  if(!e){e=document.createElement("pre");e.id="dbg";e.style.cssText="position:fixed;left:0;right:0;bottom:0;max-height:45vh;overflow:auto;background:#000;color:#0f0;font:11px monospace;padding:8px;z-index:9999;white-space:pre-wrap;word-break:break-all";e.onclick=()=>e.remove();document.body.append(e)}
+  e.textContent="DEBUG (ট্যাপ করলে বন্ধ)\nSETTINGS keys: "+Object.keys(S).join(", ")+"\n\nRAW PRODUCTS:\n"+JSON.stringify(RAW,null,1)+"\n\nNORMALIZED:\n"+JSON.stringify(P.slice(0,3).map(p=>({id:p.id,name:p.name,price:p.price,old:p.old,qty:p.qty,cat:p.cat})),null,1);
+}
 async function load(){
-  try{const c=JSON.parse(localStorage.getItem("c_"+cfg.projectId)||"null");if(c){S=c.S;P=c.P;paint()}}catch(e){}
+  try{const c=JSON.parse(localStorage.getItem("c2_"+cfg.projectId)||"null");if(c){S=c.S;P=normList(c.P);paint()}}catch(e){}
   const [s,p]=await Promise.allSettled([getDoc(doc(db,"settings","shop")),getDocs(collection(db,"products"))]);
   if(s.status==="fulfilled")S=s.value.data()||{};
-  if(p.status==="fulfilled")P=p.value.docs.map(d=>({...d.data(),key:d.id}));
-  try{localStorage.setItem("c_"+cfg.projectId,JSON.stringify({S,P}))}catch(e){}
-  paint();
+  if(p.status==="fulfilled"){
+    RAW=p.value.docs.slice(0,3).map(d=>({_docId:d.id,...d.data()}));
+    P=normList(p.value.docs.map(d=>({...d.data(),key:d.id})));
+  }
+  try{localStorage.setItem("c2_"+cfg.projectId,JSON.stringify({S,P}))}catch(e){}
+  paint();dbg();
 }
 function paint(){
   document.title=S.sname||"Shop";
@@ -567,7 +618,7 @@ setInterval(async()=>{
   try{
     const was=mtOn();
     S=(await getDoc(doc(db,"settings","shop"))).data()||{};
-    try{localStorage.setItem("c_"+cfg.projectId,JSON.stringify({S,P}))}catch(e){}
+    try{localStorage.setItem("c2_"+cfg.projectId,JSON.stringify({S,P}))}catch(e){}
     if(was!==mtOn())paint();else mtApply();
   }catch(e){}
 },45000);
