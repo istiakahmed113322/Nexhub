@@ -723,7 +723,7 @@ const bkOrderBody=(o,m)=>{
     customerAddress:o.address,
     ...bkPlace(o),
     district:o.district||"",
-    items:m.map(({i,p})=>({productId:p?.bkId||"",name:i.name,quantity:+i.qty||1,price:+i.price||+p?.price||0})),
+    items:m.map(({i,p})=>{const sp=+i.price||+p?.price||0;return{productId:p?.bkId||"",name:i.name,quantity:+i.qty||1,price:sp,sellingPrice:sp}}),
     deliveryCharge:+(o.delivery??o.deliveryCharge)||0,
     advancePaid:adv,
     total,
@@ -744,6 +744,7 @@ async function sendBK(key,btn){
   const bad=mapped.filter(m=>!m.p?.bkId);
   if(bad.length&&!confirm("এই পণ্যগুলো Business Koro থেকে আনা নয়, তাই এদের Business Koro আইডি নেই:\n"+bad.map(m=>m.i.name).join(", ")+"\n\nতবুও পাঠাবেন?"))return;
   if(o.bk?.at&&!confirm("এই অর্ডার আগেই পাঠানো হয়েছে। আবার পাঠালে ডুপ্লিকেট অর্ডার হতে পারে। পাঠাবেন?"))return;
+  if(mapped.some(m=>!(+m.i.price||+m.p?.price))){alert("দাম পাওয়া যায়নি। আইটেমের ডাটা:\n"+JSON.stringify(o.items).slice(0,400));return}
   btn.disabled=true;
   try{
     const {url,hd,on}=await bkConf();
