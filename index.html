@@ -658,6 +658,133 @@ document.addEventListener("change",e=>{
 });
 $("bm").onclick=$("n2").onclick=menu;$("bs").onclick=$("n3").onclick=searchV;$("bc").onclick=$("n4").onclick=cartV;
 $("n1").onclick=()=>{close();cat="all";if(location.hash)location.hash="";else home();scrollTo(0,0)};
+/* ===== আপডেট: গ্যালারি স্লাইড + সাইজ সিলেক্ট + বড় লোগো ===== */
+document.head.insertAdjacentHTML("beforeend",`<style>
+#lg img{height:54px;width:auto;border-radius:14px}
+.m-lg{border-radius:12px}
+.gsl{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;cursor:pointer}
+.gsl::-webkit-scrollbar{display:none}
+.gsl img{flex:none;scroll-snap-align:center}
+.gl .bd{pointer-events:none}
+.szs{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0}
+.szs button{min-width:48px;padding:8px 12px;border:2px solid var(--ln);border-radius:10px;font-weight:700}
+.szs button.on{border-color:var(--ink);background:var(--ink);color:#fff}
+</style>`);
+
+/* লোগোর ছবি চারকোনা হলে ভেতরের ফাঁকা জায়গা কেটে বড় দেখাবে (18% কম-বেশি করা যায়) */
+document.addEventListener("load",e=>{const i=e.target;if(i.parentNode!==$("lg"))return;
+  const r=i.naturalWidth/i.naturalHeight;
+  if(r>.8&&r<1.25){i.style.width="54px";i.style.objectFit="cover";i.style.objectViewBox="inset(18%)"}},true);
+
+/* সাইজ: settings/shop এ clothCats (ক্যাটাগরি) ও sizes (সাইজ লিস্ট) */
+const sizesOf=p=>{
+  if(!p)return[];
+  if(Array.isArray(p.sizes)&&p.sizes.length)return p.sizes;
+  if(!(S.clothCats||[]).includes(p.cat))return[];
+  return S.sizes?.length?S.sizes:["M","L","XL","XXL"];
+};
+const noSize=()=>cart.some(c=>!c.size&&sizesOf(find(c.id)).length);
+
+const oldProduct=product;
+product=function(id){
+  oldProduct(id);
+  const p=find(id);if(!p)return;
+  /* গ্যালারি */
+  const im=window._im||[],mi=$("mi");
+  if(im.length>1&&mi){
+    const g=document.createElement("div");g.className="gsl";
+    g.innerHTML=im.map(s=>`<img src="${esc(s)}" alt="">`).join("");
+    mi.replaceWith(g);
+    const th=[...document.querySelectorAll(".th img")];
+    const now=()=>Math.round(g.scrollLeft/g.clientWidth);
+    const go=n=>g.scrollTo({left:n*g.clientWidth,behavior:"smooth"});
+    g.onscroll=()=>th.forEach((t,n)=>t.classList.toggle("on",n===now()));
+    g.onclick=()=>go((now()+1)%im.length);
+    th.forEach((t,n)=>t.onclick=()=>go(n));
+  }
+  /* সাইজ বাটন */
+  const z=sizesOf(p),qr=document.querySelector(".bx .qr");
+  window._size=z.length===1?String(z[0]):"";
+  if(z.length&&qr){
+    const d=document.createElement("div");
+    d.innerHTML=`<b>সাইজ সিলেক্ট করুন</b><div class="szs">${z.map(s=>`<button class="${String(s)===window._size?"on":""}">${esc(s)}</button>`).join("")}</div>`;
+    qr.before(d);
+    const bs=[...d.querySelectorAll("button")];
+    bs.forEach((b,n)=>b.onclick=()=>{window._size=String(z[n]);bs.forEach(x=>x.classList.toggle("on",x===b))});
+  }
+};
+
+/* সাইজ ছাড়া কার্টে যোগ/অর্ডার আটকানো */
+window.addEventListener("click",e=>{
+  const t=e.target.closest("[data-add],[data-buy],[data-addq],[data-buyq]");if(!t)return;
+  const own="addq" in t.dataset||"buyq" in t.dataset;
+  const p=own?cur:find(t.dataset.add||t.dataset.buy);
+  if(!sizesOf(p).length)return;
+  const here=cur&&String(cur.id)===String(p.id);
+  if(here&&window._size)return;
+  e.stopPropagation();e.preventDefault();
+  if(!here)location.hash="p"+encodeURIComponent(p.id);
+  toast("আগে সাইজ সিলেক্ট করুন");
+},true);
+
+add=function(id,q=1){
+  const p=find(id);if(!p||oos(p))return;
+  const size=sizesOf(p).length?window._size:"";
+  const c=cart.find(x=>String(x.id)===String(id)&&(x.size||"")===size);
+  if(c)c.q+=q;else cart.push({id:p.id,q,size});
+  track("AddToCart",{items:[{id:p.id,name:p.name,price:p.price,q}],value:p.price*q});
+  saveCart();
+};
+
+cartV=function(){
+  nav(4);
+  const L=cart.filter(c=>find(c.id));
+  sheet(`<h3>আপনার কার্ট (${L.length})</h3>`+(L.length?L.map(c=>{const p=find(c.id),z=sizesOf(p),i=cart.indexOf(c);
+    return `<div class="ci">${p.img?`<img src="${esc(p.img)}" alt="">`:""}<div><b>${esc(p.name)}</b><br>${fm(p.price)}
+    ${z.length?`<select data-sz="${i}">${opts(z.map(String),"সাইজ")}</select>`:""}
+    <div class="qt" style="margin-top:6px"><button data-ci="${i}" data-s="-1">−</button><span>${c.q}</span><button data-ci="${i}" data-s="1">+</button></div></div><button class="x" data-ci="${i}" data-s="0">🗑</button></div>`}).join("")+
+    `<div class="tot"><span>সাবটোটাল</span><b>${fm(sub())}</b></div><button class="or w" data-co>চেকআউট করুন</button>`:`<p class="em">আপনার কার্ট খালি</p><button class="dk w" data-x>পণ্য দেখুন</button>`));
+  $("ov").querySelectorAll("[data-sz]").forEach(s=>{const c=cart[s.dataset.sz];s.value=c.size||"";s.onchange=()=>{c.size=s.value;saveCart()}});
+  $("ov").querySelectorAll("[data-ci]").forEach(b=>b.onclick=()=>{
+    const i=+b.dataset.ci,s=+b.dataset.s;
+    if(s)cart[i].q+=s;
+    if(!s||cart[i].q<=0)cart.splice(i,1);
+    saveCart();cartV();
+  });
+};
+$("bc").onclick=$("n4").onclick=cartV;
+
+const oldCheckout=checkout;
+checkout=function(){
+  if(noSize()){cartV();toast("আগে সাইজ সিলেক্ট করুন");return}
+  oldCheckout();
+};
+
+place=async function(){
+  const v=i=>$(i)?.value.trim()||"";
+  const name=v("fn"),phone=v("fp"),street=v("fa"),trx=v("tx"),m=ck("pm");
+  const dv=v("gv"),ds=v("gd"),th=v("gt");
+  const er=t=>$("er").textContent=t;
+  if(!name)return er("আপনার নাম দিন");
+  if(!/^01\d{9}$/.test(phone))return er("সঠিক ১১ সংখ্যার মোবাইল নম্বর দিন");
+  if(!dv)return er("বিভাগ সিলেক্ট করুন");
+  if(!ds)return er("জেলা সিলেক্ট করুন");
+  if(!th)return er("থানা / উপজেলা সিলেক্ট করুন");
+  if(street.length<5)return er("বাসা, রোড ও এলাকার নাম লিখুন");
+  if(m!=="cod"&&trx.length<5)return er("পেমেন্টের TrxID দিন");
+  if(noSize())return er("কার্টে গিয়ে সাইজ সিলেক্ট করুন");
+  const {t,dl}=tots(),orderNo="ORD"+Date.now().toString().slice(-7),id=orderNo+"_"+Math.random().toString(36).slice(2,7);
+  const items=cart.filter(c=>find(c.id)).map(c=>{const p=find(c.id);
+    return{id:p.id,name:p.name+(c.size?` (সাইজ: ${c.size})`:""),size:c.size||"",qty:c.q,price:p.price}});
+  $("ok").disabled=true;$("ok").textContent="অপেক্ষা করুন...";
+  try{
+    await setDoc(doc(db,"orders",id),{orderNo,name,phone,address:`${street}, ${th}, ${ds}, ${dv}`,street,division:dv,district:ds,thana:th,area:ck("ar"),delivery:dl,total:t,items,promo:co.code||"",method:m,trx,note:v("fnote"),status:"pending",pay:"unpaid",createdAt:serverTimestamp()});
+    track("Purchase",{items:items.map(i=>({id:i.id,name:i.name,price:i.price,q:i.qty})),value:t,tx:orderNo});
+    cart=[];saveCart();
+    sheet(`<div style="text-align:center;padding:40px 0"><div style="font-size:60px">✅</div><h3>অর্ডার সফল হয়েছে!</h3><p>আপনার অর্ডার নম্বর <b>${orderNo}</b></p><p style="color:var(--mut);margin-top:8px">আমরা শীঘ্রই ফোন করে কনফার্ম করব।</p><button class="dk w" data-x>ঠিক আছে</button></div>`);
+  }catch(e){er("অর্ডার করা যায়নি, আবার চেষ্টা করুন");$("ok").disabled=false;upd()}
+};
+/* ===== আপডেট শেষ ===== */
 load();
 </script>
 <script>
