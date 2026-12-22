@@ -785,6 +785,121 @@ place=async function(){
   }catch(e){er("অর্ডার করা যায়নি, আবার চেষ্টা করুন");$("ok").disabled=false;upd()}
 };
 /* ===== আপডেট শেষ ===== */
+/* ===== আপডেট: কালার সিলেক্ট + ডেভেলপার ক্রেডিট ===== */
+/* প্রোডাক্টে colors ফিল্ড: "লাল, কালো"  অথবা  ["লাল","কালো"]  অথবা  [{name:"লাল",img:"ছবির লিংক"}] */
+const colorsOf=p=>{
+  let a=p?.colors||[];
+  if(typeof a==="string")a=a.split(/[,،\n]/);
+  if(!Array.isArray(a))return[];
+  return a.map(x=>typeof x==="string"?{name:x.trim(),img:""}:{name:String(x?.name||"").trim(),img:x?.img||""}).filter(x=>x.name);
+};
+const noColor=()=>cart.some(c=>!c.color&&colorsOf(find(c.id)).length);
+
+/* প্রোডাক্ট পেজে কালার বাটন */
+const sizeProduct=product;
+product=function(id){
+  sizeProduct(id);
+  const p=find(id);if(!p)return;
+  const z=colorsOf(p),qr=document.querySelector(".bx .qr");
+  window._color=z.length===1?z[0].name:"";
+  if(!z.length||!qr)return;
+  const d=document.createElement("div");
+  d.innerHTML=`<b>কালার সিলেক্ট করুন</b><div class="szs">${z.map(c=>`<button class="${c.name===window._color?"on":""}">${esc(c.name)}</button>`).join("")}</div>`;
+  qr.before(d);
+  const bs=[...d.querySelectorAll("button")];
+  bs.forEach((b,n)=>b.onclick=()=>{
+    window._color=z[n].name;
+    bs.forEach(x=>x.classList.toggle("on",x===b));
+    /* কালারের ছবি গ্যালারিতে থাকলে সেই ছবিতে চলে যাবে */
+    const i=(window._im||[]).indexOf(z[n].img),g=document.querySelector(".gsl");
+    if(g&&i>=0)g.scrollTo({left:i*g.clientWidth,behavior:"smooth"});
+  });
+};
+
+/* কালার ছাড়া কার্টে যোগ/অর্ডার আটকানো */
+window.addEventListener("click",e=>{
+  if(e.defaultPrevented)return;
+  const t=e.target.closest("[data-add],[data-buy],[data-addq],[data-buyq]");if(!t)return;
+  const own="addq" in t.dataset||"buyq" in t.dataset;
+  const p=own?cur:find(t.dataset.add||t.dataset.buy);
+  if(!colorsOf(p).length)return;
+  const here=cur&&String(cur.id)===String(p.id);
+  if(here&&window._color)return;
+  e.stopPropagation();e.preventDefault();
+  if(!here)location.hash="p"+encodeURIComponent(p.id);
+  toast("আগে কালার সিলেক্ট করুন");
+},true);
+
+add=function(id,q=1){
+  const p=find(id);if(!p||oos(p))return;
+  const size=sizesOf(p).length?window._size||"":"";
+  const color=colorsOf(p).length?window._color||"":"";
+  const c=cart.find(x=>String(x.id)===String(id)&&(x.size||"")===size&&(x.color||"")===color);
+  if(c)c.q+=q;else cart.push({id:p.id,q,size,color});
+  track("AddToCart",{items:[{id:p.id,name:p.name,price:p.price,q}],value:p.price*q});
+  saveCart();
+};
+
+/* কার্টে কালার পরিবর্তন */
+const sizeCartV=cartV;
+cartV=function(){
+  sizeCartV();
+  const L=cart.filter(c=>find(c.id));
+  $("ov").querySelectorAll(".ci").forEach((row,i)=>{
+    const c=L[i],z=colorsOf(find(c.id));if(!z.length)return;
+    const s=document.createElement("select");
+    s.innerHTML=opts(z.map(x=>x.name),"কালার");
+    s.value=c.color||"";
+    s.onchange=()=>{c.color=s.value;saveCart()};
+    row.querySelector(".qt").before(s);
+  });
+};
+$("bc").onclick=$("n4").onclick=cartV;
+
+const sizeCheckout=checkout;
+checkout=function(){
+  if(noColor()){cartV();toast("আগে কালার সিলেক্ট করুন");return}
+  sizeCheckout();
+};
+
+/* অর্ডারে সাইজ ও কালার সেভ */
+place=async function(){
+  const v=i=>$(i)?.value.trim()||"";
+  const name=v("fn"),phone=v("fp"),street=v("fa"),trx=v("tx"),m=ck("pm");
+  const dv=v("gv"),ds=v("gd"),th=v("gt");
+  const er=t=>$("er").textContent=t;
+  if(!name)return er("আপনার নাম দিন");
+  if(!/^01\d{9}$/.test(phone))return er("সঠিক ১১ সংখ্যার মোবাইল নম্বর দিন");
+  if(!dv)return er("বিভাগ সিলেক্ট করুন");
+  if(!ds)return er("জেলা সিলেক্ট করুন");
+  if(!th)return er("থানা / উপজেলা সিলেক্ট করুন");
+  if(street.length<5)return er("বাসা, রোড ও এলাকার নাম লিখুন");
+  if(m!=="cod"&&trx.length<5)return er("পেমেন্টের TrxID দিন");
+  if(noSize())return er("কার্টে গিয়ে সাইজ সিলেক্ট করুন");
+  if(noColor())return er("কার্টে গিয়ে কালার সিলেক্ট করুন");
+  const {t,dl}=tots(),orderNo="ORD"+Date.now().toString().slice(-7),id=orderNo+"_"+Math.random().toString(36).slice(2,7);
+  const items=cart.filter(c=>find(c.id)).map(c=>{
+    const p=find(c.id);
+    const extra=[c.size&&"সাইজ: "+c.size,c.color&&"কালার: "+c.color].filter(Boolean).join(", ");
+    return{id:p.id,name:p.name+(extra?` (${extra})`:""),size:c.size||"",color:c.color||"",qty:c.q,price:p.price};
+  });
+  $("ok").disabled=true;$("ok").textContent="অপেক্ষা করুন...";
+  try{
+    await setDoc(doc(db,"orders",id),{orderNo,name,phone,address:`${street}, ${th}, ${ds}, ${dv}`,street,division:dv,district:ds,thana:th,area:ck("ar"),delivery:dl,total:t,items,promo:co.code||"",method:m,trx,note:v("fnote"),status:"pending",pay:"unpaid",createdAt:serverTimestamp()});
+    track("Purchase",{items:items.map(i=>({id:i.id,name:i.name,price:i.price,q:i.qty})),value:t,tx:orderNo});
+    cart=[];saveCart();
+    sheet(`<div style="text-align:center;padding:40px 0"><div style="font-size:60px">✅</div><h3>অর্ডার সফল হয়েছে!</h3><p>আপনার অর্ডার নম্বর <b>${orderNo}</b></p><p style="color:var(--mut);margin-top:8px">আমরা শীঘ্রই ফোন করে কনফার্ম করব।</p><button class="dk w" data-x>ঠিক আছে</button></div>`);
+  }catch(e){er("অর্ডার করা যায়নি, আবার চেষ্টা করুন");$("ok").disabled=false;upd()}
+};
+
+/* ফুটারের ডেভেলপার নাম ও হোয়াটসঅ্যাপ */
+const oldFooter=footer;
+footer=function(){
+  oldFooter();
+  const a=document.querySelector("#ft .cr a");
+  if(a){a.textContent="Free web BD";a.href="https://wa.me/8801885599280"}
+};
+/* ===== কালার আপডেট শেষ ===== */
 load();
 </script>
 <script>
