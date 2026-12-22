@@ -1088,4 +1088,64 @@ $("bkGo").onclick=run(async()=>{
     $("bkc").hidden=true;await products();
   }finally{$("bkGo").disabled=false}
 });
+/* ===== আপডেট: ক্লথিং ক্যাটাগরি + সাইজ ম্যানেজমেন্ট ===== */
+const szList=()=>S.sizes?.length?S.sizes:["M","L","XL","XXL"];
+
+/* সাইজ যোগ/ডিলিট করার বক্স */
+$("catl").insertAdjacentHTML("beforebegin",`<div class="card"><h4><span>জামা-কাপড়ের সাইজ</span></h4>
+<div class="chips" id="szChips"></div>
+<div class="row" style="margin-top:8px"><input id="szNew" placeholder="যেমন: 3XL বা 30,32,34"><button id="szAdd" class="btn" style="flex:none">যোগ করুন</button></div></div>`);
+const szUI=()=>{$("szChips").innerHTML=szList().map((s,i)=>`<button type="button" class="chip" data-sx="${i}">${esc(s)} ✕</button>`).join("")};
+$("szAdd").onclick=run(async()=>{
+  const add=$("szNew").value.split(",").map(s=>s.trim().replace(/["'<>&\\]/g,"")).filter(Boolean);
+  if(!add.length)return;
+  S.sizes=[...new Set([...szList(),...add])];$("szNew").value="";await persist();
+});
+$("szChips").onclick=run(async e=>{
+  const b=e.target.closest("[data-sx]");if(!b)return;
+  if(szList().length<2)return alert("অন্তত একটা সাইজ রাখতে হবে");
+  if(!confirm("এই সাইজটা সরাবেন?"))return;
+  S.sizes=szList().filter((_,i)=>i!==+b.dataset.sx);await persist();
+});
+
+/* নতুন ক্যাটাগরি বানানোর সময় ক্লথিং টিক */
+$("cNewRow").style.flexWrap="wrap";
+$("cNewRow").insertAdjacentHTML("beforeend",`<label class="chk" style="flex:1 0 100%"><input type="checkbox" id="cCloth"><span>ক্লথিং (সাইজ সিলেক্ট থাকবে)</span></label>`);
+const oldAdd=$("cAddB").onclick;
+$("cAddB").onclick=async e=>{
+  const n=$("cNew").value.trim().replace(/["'<>&\\]/g,"");
+  if(n&&$("cCloth").checked)S.clothCats=[...new Set([...(S.clothCats||[]),n])];
+  await oldAdd(e);$("cCloth").checked=false;
+};
+
+/* প্রতিটা ক্যাটাগরিতে ক্লথিং অন/অফ বাটন */
+const oldCatUI=catUI;
+catUI=function(){
+  oldCatUI();szUI();
+  document.querySelectorAll("#catl [data-tr]").forEach(t=>{
+    const k=t.dataset.tr,on=(S.clothCats||[]).includes(k);
+    const b=document.createElement("button");b.type="button";b.className="sq";
+    if(on)b.style.cssText="background:#059669;color:#fff";
+    b.textContent=on?"ক্লথিং ✓":"ক্লথিং অফ";
+    b.onclick=run(async()=>{
+      S.clothCats=on?S.clothCats.filter(x=>x!==k):[...(S.clothCats||[]),k];
+      await persist();
+    });
+    t.before(b);
+  });
+};
+
+/* ক্যাটাগরির নাম বদলালে বা ডিলিট করলে ক্লথিং সেটিংও ঠিক থাকবে */
+const oldCatClick=$("catl").onclick;
+$("catl").onclick=async e=>{
+  const b=e.target.closest("button"),rn=b?.dataset.rn,dc=b?.dataset.dc;
+  const pos=(S.cats||[]).indexOf(rn);
+  await oldCatClick(e);
+  const k=rn||dc;
+  if(!k||(S.cats||[]).includes(k)||!(S.clothCats||[]).includes(k))return;
+  S.clothCats=S.clothCats.filter(x=>x!==k);
+  if(rn&&S.cats[pos])S.clothCats.push(S.cats[pos]);
+  await persist();
+};
+/* ===== আপডেট শেষ ===== */
 </script></body></html>
