@@ -1148,4 +1148,44 @@ $("catl").onclick=async e=>{
   await persist();
 };
 /* ===== আপডেট শেষ ===== */
+/* ===== আপডেট: প্রোডাক্টের কালার অপশন ===== */
+/* প্রোডাক্ট ফর্মে "কালার" ইনপুট বসানো (ব্র্যান্ডের ঘরের পরে) */
+document.getElementById("brand").insertAdjacentHTML("afterend",
+  `<label>কালার (কমা দিয়ে আলাদা করে লিখুন, যেমন: লাল, কালো, নীল)<input id="colors" placeholder="লাল, কালো, নীল"><small>খালি রাখলে ওয়েবসাইটে কোনো কালার অপশন দেখাবে না।</small></label>`);
+
+/* ফর্ম খোলা/বন্ধ হওয়ার সময় কালার ইনপুট ভরা ও খালি করা */
+const oldFormC=form;
+form=function(p,open){
+  oldFormC(p,open);
+  const c=p?.colors;
+  document.getElementById("colors").value=Array.isArray(c)?c.join(", "):(c||"");
+};
+
+/* সেভ করার সময় কালার ডাটা যোগ করা */
+const oldSaveClick=document.getElementById("save").onclick;
+document.getElementById("save").onclick=run(async()=>{
+  const name=document.getElementById("name").value.trim(),price=+document.getElementById("price").value;
+  if(!name||!price)return alert("নাম ও দাম দিন");
+  const colors=document.getElementById("colors").value.split(",").map(s=>s.trim()).filter(Boolean);
+  const {key:_k,...base}=edit||{};
+  let cats=[...document.querySelectorAll("#catBox :checked")].map(x=>x.value);
+  if(!cats.length)cats=["general"];
+  const cat=cats[0];
+  const id=base.id||Date.now(),qty=document.getElementById("qty").value===""?null:+document.getElementById("qty").value,img=document.getElementById("img").value||extra[0]||"";
+  const oldTags=base.tags||[];
+  const data={...base,id,name,price,old:+document.getElementById("old").value,cat,cats,qty,img,
+    images:[...new Set([img,...extra].filter(Boolean))],
+    desc:document.getElementById("desc").value,short:document.getElementById("short").value.trim(),brand:document.getElementById("brand").value.trim(),code:document.getElementById("code").value.trim(),video:document.getElementById("video").value.trim(),
+    colors,
+    active:document.getElementById("act").checked,stock:qty!==null&&qty<=3?"low":"in",
+    tags:cats.includes("gaming")?[...new Set([...oldTags,"gaming"])]:oldTags.filter(t=>t!=="gaming"),
+    related:REL.slice()};
+  if(JSON.stringify(data).length>900000)return alert("ছবির সাইজ বেশি, কয়েকটি ছবি সরান বা লিংক দিন");
+  document.getElementById("save").disabled=true;
+  try{
+    await setDoc(doc(db,"products",edit?.key||String(id)),data);
+    await log("প্রোডাক্ট সেভ: "+name);alert("সেভ হয়েছে");form(null,false);await products();
+  }finally{document.getElementById("save").disabled=false}
+});
+/* ===== আপডেট শেষ ===== */
 </script></body></html>
