@@ -1188,4 +1188,58 @@ document.getElementById("save").onclick=run(async()=>{
   }finally{document.getElementById("save").disabled=false}
 });
 /* ===== আপডেট শেষ ===== */
+/* ===== আপডেট: রিমেম্বার মি + দ্রুত রিফ্রেশ ===== */
+import {setPersistence,browserLocalPersistence,browserSessionPersistence} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import {onSnapshot} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+$("lerr").insertAdjacentHTML("beforebegin",`<label style="display:flex;align-items:center;gap:10px"><input type="checkbox" id="rem"><span>রিমেম্বার মি (লগইন থাকুন)</span></label>`);
+$("rem").checked=localStorage.getItem("nxRemember")!=="0";
+const oldLogin=$("in").onclick;
+$("in").onclick=run(async e=>{
+  const on=$("rem").checked;
+  localStorage.setItem("nxRemember",on?"1":"0");
+  await setPersistence(auth,on?browserLocalPersistence:browserSessionPersistence);
+  await oldLogin(e);
+});
+$("pw").onkeydown=e=>{if(e.key==="Enter")$("in").click()};
+
+/* লাইভ ডাটা: প্রথমবার সব আসবে, পরে শুধু পরিবর্তন */
+let stopO,stopP,readyO=null,readyP=null;
+orders=()=>readyO||(readyO=new Promise((ok,no)=>{
+  let first=true;
+  stopO=onSnapshot(query(collection(db,"orders"),orderBy("createdAt","desc"),limit(400)),s=>{
+    O=s.docs.map(d=>({...d.data(),key:d.id}));
+    if(!first&&s.docChanges().some(c=>c.type==="added")){
+      if(sound)beep();
+      if("Notification" in window&&Notification.permission==="granted")new Notification("নতুন অর্ডার এসেছে");
+    }
+    first=false;show();dash();report();payments();ok();
+  },x=>{readyO=null;no(x)});
+}));
+products=()=>readyP||(readyP=new Promise((ok,no)=>{
+  stopP=onSnapshot(collection(db,"products"),s=>{
+    P=s.docs.map(d=>({...d.data(),key:d.id}));
+    renderP();catUI();ok();
+  },x=>{readyP=null;no(x)});
+}));
+onAuthStateChanged(auth,u=>{if(u)return;stopO?.();stopP?.();readyO=readyP=null});
+$("rf").addEventListener("click",()=>$("rf").firstElementChild.animate([{transform:"rotate(0)"},{transform:"rotate(360deg)"}],500));
+</script>
+<script>
+/* লগইন থাকলে লগইন পেজের বদলে "লোড হচ্ছে" দেখাবে */
+(()=>{
+  const L=document.getElementById("login"),A=document.getElementById("app"),E=document.getElementById("lerr");
+  const W=document.createElement("div");
+  W.textContent="লোড হচ্ছে...";
+  W.style.cssText="min-height:100vh;display:grid;place-items:center";
+  if(localStorage.getItem("nxLogged")==="1"){L.hidden=true;document.body.append(W)}
+  const mo=new MutationObserver(()=>{
+    if(!A.hidden){W.remove();localStorage.setItem("nxLogged","1")}
+    else if(!L.hidden){W.remove();localStorage.removeItem("nxLogged")}
+  });
+  mo.observe(L,{attributeFilter:["hidden"]});
+  mo.observe(A,{attributeFilter:["hidden"]});
+  new MutationObserver(()=>{if(E.textContent){W.remove();L.hidden=false}}).observe(E,{childList:true});
+  setTimeout(()=>{if(W.isConnected){W.remove();L.hidden=false}},15000);
+})();
 </script></body></html>
