@@ -1242,4 +1242,101 @@ $("rf").addEventListener("click",()=>$("rf").firstElementChild.animate([{transfo
   new MutationObserver(()=>{if(E.textContent){W.remove();L.hidden=false}}).observe(E,{childList:true});
   setTimeout(()=>{if(W.isConnected){W.remove();L.hidden=false}},15000);
 })();
+</script><script>
+(()=>{
+const $=i=>document.getElementById(i),pf=$("pf"),MAX=6;
+let pics=[],dirty=false,open=false;
+document.head.insertAdjacentHTML("beforeend",`<style>
+#prods.nxEdit>:not(#pf){display:none!important}
+#nxBack{position:sticky;top:64px;z-index:6;margin-bottom:12px}
+#nxPics{display:flex;flex-wrap:wrap;gap:10px;margin:10px 0}
+.nxP{width:104px;border:1px solid #e2e8f0;border-radius:12px;overflow:hidden;background:#fff}
+.nxP img{width:100%;height:104px;object-fit:contain;display:block}
+.nxP div{display:flex}.nxP button{flex:1;padding:8px 0}.nxP button:disabled{opacity:.25}
+</style>`);
+pf.insertAdjacentHTML("afterbegin",`<button type="button" id="nxBack" class="btn ghost">← পিছনে যান</button>`);
+for(const i of["file","img","more"])$(i).closest("label").hidden=true;
+$("gcPics").style.display="none";
+$("gcPics").insertAdjacentHTML("afterend",`<label>ছবি বাছুন (একসাথে কয়েকটা, সর্বোচ্চ ৬টা)<input id="nxFile" type="file" accept="image/*" multiple></label><div id="nxPics"></div><small>প্রথম ছবিটা মূল ছবি। ◀ ▶ চেপে আগে-পরে করুন।</small><input id="nxLink" placeholder="অথবা ছবির লিংক দিন">`);
+const draw=()=>{
+  $("nxPics").innerHTML="";
+  pics.forEach((s,i)=>{
+    const d=document.createElement("div");d.className="nxP";
+    d.innerHTML=`<img alt=""><div><button type="button" data-m="-1">◀</button><button type="button" data-m="0">✕</button><button type="button" data-m="1">▶</button></div>`;
+    d.querySelector("img").src=s;
+    const b=d.querySelectorAll("button");b[0].disabled=!i;b[2].disabled=i===pics.length-1;
+    b.forEach(x=>x.onclick=()=>{
+      const m=+x.dataset.m;
+      if(m)[pics[i],pics[i+m]]=[pics[i+m],pics[i]];else pics.splice(i,1);
+      dirty=true;draw();
+    });
+    $("nxPics").append(d);
+  });
+};
+const square=async f=>{
+  const b=await createImageBitmap(f),k=Math.min(800/b.width,800/b.height);
+  const c=document.createElement("canvas");c.width=c.height=800;
+  const x=c.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,800,800);
+  x.drawImage(b,(800-b.width*k)/2,(800-b.height*k)/2,b.width*k,b.height*k);
+  return c.toDataURL("image/jpeg",.7);
+};
+$("nxFile").onchange=async e=>{
+  const all=[...e.target.files],list=all.slice(0,MAX-pics.length);
+  if(all.length>list.length)alert("সর্বোচ্চ ৬টা ছবি রাখা যাবে");
+  $("save").disabled=true;
+  try{for(const f of list){pics.push(await square(f));dirty=true;draw()}}
+  catch(x){alert("ছবি নেওয়া যায়নি, অন্য ছবি দিন")}
+  finally{$("save").disabled=false;e.target.value=""}
+};
+$("nxLink").onchange=e=>{
+  const v=e.target.value.trim();
+  if(v&&pics.length<MAX){pics.push(v);dirty=true;draw();e.target.value=""}
+};
+/* সেভ করার সময় সাজানো ছবিগুলো বসবে */
+const str=JSON.stringify;
+JSON.stringify=function(o,...r){
+  if(open&&o&&Array.isArray(o.images)&&Array.isArray(o.related)&&"price" in o){o.img=pics[0]||"";o.images=[...new Set(pics)]}
+  return str.call(JSON,o,...r);
+};
+new MutationObserver(()=>{
+  if(pf.hidden===!open)return;
+  open=!pf.hidden;
+  $("prods").classList.toggle("nxEdit",open);
+  if(open){
+    const old=[...$("gcPics").children].map(b=>b.style.backgroundImage.slice(5,-2));
+    pics=[...new Set([$("img").value,...old].filter(Boolean))];
+    dirty=false;draw();
+    if(!history.state?.nx)history.pushState({nx:1},"");
+  }else if(history.state?.nx)history.back();
+}).observe(pf,{attributeFilter:["hidden"]});
+const back=()=>{
+  if(dirty&&!confirm("সেভ না করে ফিরে যাবেন?"))return false;
+  $("clear").click();return true;
+};
+$("nxBack").onclick=back;
+addEventListener("popstate",()=>{if(!pf.hidden&&!back())history.pushState({nx:1},"")});
+pf.addEventListener("input",()=>dirty=true);
+})();
+</script>
+<script type="module">
+import {getApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import {getAuth,onAuthStateChanged} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import {getFirestore,collection,query,where,getCountFromServer} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+const app=getApp(),auth=getAuth(app),db=getFirestore(app),box=document.getElementById("dash");
+let live="…";
+const card=()=>{
+  if(!document.getElementById("nxLive"))box.insertAdjacentHTML("afterbegin",`<div class="hc b"><span>এখন ওয়েবসাইটে আছেন</span><b id="nxLive"></b><small>গত ২ মিনিটে সক্রিয় ভিজিটর</small></div>`);
+  const el=document.getElementById("nxLive");if(el.textContent!==live)el.textContent=live;
+};
+new MutationObserver(card).observe(box,{childList:true});
+const count=async()=>{
+  if(!auth.currentUser||document.hidden)return;
+  try{
+    const s=await getCountFromServer(query(collection(db,"presence"),where("t",">",new Date(Date.now()-120000))));
+    live=s.data().count+" জন";
+  }catch(e){live="Rules দেওয়া হয়নি";console.warn(e)}
+  card();
+};
+onAuthStateChanged(auth,u=>{if(u)count()});
+setInterval(count,30000);
 </script></body></html>
