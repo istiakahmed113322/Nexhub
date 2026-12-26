@@ -946,4 +946,13 @@ load();
     if (p > 0.9 && stage < 3) hostError();
   });
 })();
+</script><script type="module">
+import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import {getFirestore,doc,setDoc,serverTimestamp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+const db=getFirestore(initializeApp({apiKey:"AIzaSyDw62f6c92Qqm59mtpDUAliIN9GQFQYUwU",authDomain:"nexhub-60153.firebaseapp.com",projectId:"nexhub-60153",appId:"1:667955257606:web:3eb6298e712a5d28747e87"},"presence"));
+const make=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,10);
+let id;
+try{id=localStorage.getItem("nxVid")||make();localStorage.setItem("nxVid",id)}catch(e){id=make()}
+const ping=()=>{if(!document.hidden)setDoc(doc(db,"presence",id),{t:serverTimestamp()}).catch(()=>{})};
+ping();setInterval(ping,60000);document.addEventListener("visibilitychange",ping);
 </script></body></html>
