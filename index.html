@@ -977,4 +977,28 @@ const count=async()=>{
 };
 onAuthStateChanged(auth,u=>{if(u)count()});
 setInterval(count,60000);
-</script></body></html>
+</script>
+<script type="module">
+import {getApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import {getAuth,onAuthStateChanged} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import {getFirestore,collection,query,where,getCountFromServer} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+const app=getApp(),auth=getAuth(app),db=getFirestore(app),box=document.getElementById("dash");
+let day="…",all="…";
+const card=()=>{
+  if(!document.getElementById("nxStat"))box.insertAdjacentHTML("afterbegin",`<div id="nxStat" class="sg"><div class="sc2"><span>আজকের ভিজিটর</span><b id="nxDay"></b></div><div class="sc2"><span>লাইফটাইম ভিজিটর</span><b id="nxAll"></b></div></div>`);
+  for(const [i,v] of [["nxDay",day],["nxAll",all]]){const e=document.getElementById(i);if(e.textContent!==v)e.textContent=v}
+};
+new MutationObserver(card).observe(box,{childList:true});
+const count=async()=>{
+  if(!auth.currentUser||document.hidden)return;
+  try{
+    const c=collection(db,"presence");
+    const [d,a]=await Promise.all([getCountFromServer(query(c,where("t",">=",new Date(new Date().setHours(0,0,0,0))))),getCountFromServer(c)]);
+    day=String(d.data().count);all=String(a.data().count);
+  }catch(e){day=all="—";console.warn(e)}
+  card();
+};
+onAuthStateChanged(auth,u=>{if(u)count()});
+setInterval(count,60000);
+</script>
+</body></html>
